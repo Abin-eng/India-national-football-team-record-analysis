@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>India National Football Team &mdash; Match Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-900: #142F57;
+    --blue-800: #1B3D6E;
+    --blue-700: #24518D;
+    --blue-050: #EDF2F9;
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --border: #E2DFD6;
+    --border-strong: #C9C4B6;
+    --ink: #1C2430;
+    --ink-muted: #5B6272;
+    --ink-faint: #8A8F9C;
+    --win-bg: #E3F2E6;
+    --win-bg-hover: #D7ECDB;
+    --win-strong: #4C9A6A;
+    --draw-bg: #FBF2D8;
+    --draw-bg-hover: #F8EAC0;
+    --draw-strong: #C99A2E;
+    --loss-bg: #FAE7E7;
+    --loss-bg-hover: #F5D7D7;
+    --loss-strong: #B65C5C;
+    --radius-sm: 3px;
+    --serif: 'IBM Plex Serif', Georgia, serif;
+    --sans: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151B; --surface: #181C24; --border: #2B3040; --border-strong: #3A4055;
+      --ink: #E9EAEE; --ink-muted: #A7ADBC; --ink-faint: #767C8C; --blue-050: #1B2740;
+      --win-bg: #1B3324; --win-bg-hover: #21402C; --draw-bg: #3A331A; --draw-bg-hover: #463D1E;
+      --loss-bg: #3A2020; --loss-bg-hover: #452626;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151B; --surface: #181C24; --border: #2B3040; --border-strong: #3A4055;
+    --ink: #E9EAEE; --ink-muted: #A7ADBC; --ink-faint: #767C8C; --blue-050: #1B2740;
+    --win-bg: #1B3324; --win-bg-hover: #21402C; --draw-bg: #3A331A; --draw-bg-hover: #463D1E;
+    --loss-bg: #3A2020; --loss-bg-hover: #452626;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 96px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 0 24px 96px; }
+  a { color: inherit; }
+  table { border-collapse: collapse; }
+
+  /* ---------- HEADER ---------- */
+  header.masthead {
+    padding: 34px 0 18px;
+    border-bottom: 3px solid var(--blue-900);
+    margin-bottom: 0;
+  }
+  .masthead-eyebrow { font-size: 12.5px; color: var(--ink-faint); margin: 0 0 6px; }
+  h1.masthead-title {
+    font-family: var(--serif); font-weight: 700; color: var(--blue-900);
+    font-size: clamp(26px, 5vw, 38px); line-height: 1.12; margin: 0 0 6px; letter-spacing: -0.01em;
+  }
+  .masthead-sub {
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    color: var(--blue-700); font-size: 16px; margin: 0 0 8px;
+  }
+  .masthead-desc { font-size: 14.5px; color: var(--ink-muted); margin: 0; max-width: 66ch; line-height: 1.5; }
+
+  /* ---------- NAV ---------- */
+  nav.dbnav {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 2px; overflow-x: auto;
+    padding: 0 24px; margin: 0 -24px 28px;
+  }
+  nav.dbnav a {
+    font-size: 12.5px; font-weight: 600; color: var(--ink-muted);
+    text-decoration: none; padding: 12px 14px; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  nav.dbnav a:hover { color: var(--blue-800); border-bottom-color: var(--border-strong); }
+
+  section { padding-top: 8px; margin-bottom: 40px; scroll-margin-top: 60px; }
+  h2.section-title {
+    font-family: var(--serif); font-weight: 700; color: var(--blue-900);
+    font-size: 21px; margin: 0 0 4px;
+  }
+  p.section-desc { font-size: 13px; color: var(--ink-faint); margin: 0 0 16px; }
+
+  /* ---------- OVERVIEW SUMMARY ---------- */
+  .summary {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); overflow: hidden;
+  }
+  .summary-cell { padding: 14px 8px; text-align: center; border-right: 1px solid var(--border); }
+  .summary-cell:last-child { border-right: none; }
+  .summary-num { font-size: 22px; font-weight: 700; color: var(--blue-900); font-variant-numeric: tabular-nums; }
+  .summary-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-top: 3px; }
+
+  /* ---------- OPPONENT TABLE ---------- */
+  .opp-controls { display: flex; gap: 8px; margin-bottom: 10px; }
+  .opp-controls input {
+    flex: 1 1 auto; font-family: var(--sans); font-size: 13px; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 7px 9px; height: 34px;
+  }
+  table.opp-table { width: 100%; font-size: 13px; }
+  table.opp-table th, table.opp-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+  table.opp-table th:first-child, table.opp-table td:first-child { text-align: left; }
+  table.opp-table th {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-faint);
+    cursor: pointer; user-select: none; white-space: nowrap; font-weight: 600;
+    border-bottom: 2px solid var(--blue-900);
+  }
+  table.opp-table th.active { color: var(--blue-800); }
+  table.opp-table th .arrow { font-size: 9px; margin-left: 2px; }
+  table.opp-table tbody tr { cursor: pointer; }
+  table.opp-table tbody tr:hover { background: var(--blue-050); }
+  table.opp-table tbody tr.selected { background: var(--blue-050); font-weight: 600; }
+  table.opp-table td.opp-name { font-weight: 600; color: var(--ink); }
+  .opp-empty { padding: 24px; text-align: center; color: var(--ink-faint); font-size: 13px; }
+
+  /* ---------- OPPONENT DETAIL PANEL ---------- */
+  .opp-detail {
+    margin-top: 18px; padding: 20px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    display: none;
+  }
+  .opp-detail.open { display: block; }
+  .opp-detail-head { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; margin-bottom: 18px; }
+  .opp-detail-title { font-family: var(--serif); font-weight: 700; font-size: 18px; color: var(--blue-900); margin: 0 0 2px; }
+  .opp-detail-sub { font-size: 12.5px; color: var(--ink-faint); }
+  .opp-stat-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 22px; font-size: 12.5px; }
+  .opp-stat-grid div span.k { color: var(--ink-faint); margin-right: 4px; }
+  .opp-stat-grid div span.v { font-weight: 700; color: var(--ink); }
+
+  .pie-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 20px; }
+  .pie-legend { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .pie-legend-row { display: flex; align-items: center; gap: 8px; }
+  .pie-swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+  .pie-center-label { font-size: 11px; fill: var(--ink-faint); }
+  .pie-center-num { font-size: 20px; font-weight: 700; fill: var(--blue-900); font-family: var(--sans); }
+
+  .opp-matchlist { border-top: 1px solid var(--border); margin-top: 6px; }
+  .opp-match-row {
+    display: grid; grid-template-columns: 90px 1fr 60px 1fr;
+    align-items: center; gap: 6px; padding: 7px 4px; border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .opp-match-row.win { background: var(--win-bg); }
+  .opp-match-row.draw { background: var(--draw-bg); }
+  .opp-match-row.loss { background: var(--loss-bg); }
+  .opp-match-date { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .opp-match-home { text-align: right; font-weight: 600; }
+  .opp-match-score { text-align: center; font-weight: 700; }
+  .opp-match-away { text-align: left; font-weight: 600; }
+
+  /* ---------- NOT AVAILABLE PANEL ---------- */
+  .not-available {
+    padding: 22px 20px; background: var(--blue-050); border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm); font-size: 13px; color: var(--ink-muted); line-height: 1.6;
+  }
+  .not-available strong { color: var(--ink); }
+
+  /* ---------- STATS SECTION ---------- */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 700px) { .stats-grid { grid-template-columns: 1fr; } }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 16px 18px;
+  }
+  .stat-card h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-800);
+    margin: 0 0 12px; font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .stat-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+  .stat-row .k { color: var(--ink-muted); }
+  .stat-row .v { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .bar-row { margin-bottom: 8px; }
+  .bar-row .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-muted); margin-bottom: 3px; }
+  .bar-track { height: 7px; background: var(--blue-050); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--blue-700); border-radius: 4px; }
+
+  /* ---------- FILTER BAR ---------- */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px;
+    background: var(--blue-050); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+  }
+  .filters input[type="text"], .filters select {
+    font-family: var(--sans); font-size: 13px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 7px 9px; height: 34px;
+  }
+  .filters input[type="text"] { flex: 1 1 170px; min-width: 130px; }
+  .filters select { flex: 0 1 auto; }
+  .filters input:disabled {
+    background: var(--border); color: var(--ink-faint); cursor: not-allowed; flex: 1 1 190px;
+  }
+  .filters input:focus, .filters select:focus, button:focus-visible, .match-row:focus-visible, tr:focus-visible {
+    outline: 2px solid var(--blue-700); outline-offset: 1px;
+  }
+  #resetBtn {
+    flex: 0 0 auto; height: 34px; padding: 0 14px; font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--blue-900); background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); cursor: pointer;
+  }
+  #resetBtn:hover { background: var(--win-bg); border-color: var(--blue-700); }
+  .result-count { font-size: 12.5px; color: var(--ink-faint); margin: 0 0 18px 2px; }
+
+  /* ---------- LEGEND ---------- */
+  .legend { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; font-size: 12.5px; color: var(--ink-muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 13px; height: 13px; border-radius: 2px; border: 1px solid var(--border); display: inline-block; }
+  .legend-swatch.win { background: var(--win-bg); }
+  .legend-swatch.draw { background: var(--draw-bg); }
+  .legend-swatch.loss { background: var(--loss-bg); }
+
+  /* ---------- YEAR GROUPS ---------- */
+  .year-heading { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 6px; }
+  .year-heading:first-of-type { margin-top: 4px; }
+  .year-num { font-family: var(--serif); font-weight: 700; font-size: 19px; color: var(--blue-800); white-space: nowrap; }
+  .year-rule { flex: 1 1 auto; height: 2px; background: var(--blue-800); opacity: 0.55; }
+  .year-count { font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; }
+
+  /* ---------- MATCH ROWS ---------- */
+  .match-list { border-top: 1px solid var(--border); }
+  .match-row {
+    display: grid; grid-template-columns: 16% 32% 14% 32% 6%; align-items: center;
+    padding: 9px 8px; border-bottom: 1px solid var(--border); cursor: pointer;
+  }
+  .match-row.win  { background: var(--win-bg); }
+  .match-row.draw { background: var(--draw-bg); }
+  .match-row.loss { background: var(--loss-bg); }
+  .match-row.win:hover  { background: var(--win-bg-hover); }
+  .match-row.draw:hover { background: var(--draw-bg-hover); }
+  .match-row.loss:hover { background: var(--loss-bg-hover); }
+  .cell-date { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .cell-home, .cell-away { font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cell-home { text-align: right; padding-right: 10px; }
+  .cell-away { text-align: left; padding-left: 10px; }
+  .cell-home.is-india, .cell-away.is-india { color: var(--blue-900); }
+  .cell-score { text-align: center; font-weight: 700; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cell-caret { text-align: center; color: var(--ink-faint); font-size: 11px; transition: transform 0.15s ease; }
+  .match-row.expanded .cell-caret { transform: rotate(90deg); }
+
+  .match-detail { display: none; padding: 12px 14px 16px 16%; border-bottom: 1px solid var(--border); background: var(--surface); font-size: 12.5px; color: var(--ink-muted); }
+  .match-detail.open { display: block; }
+  .match-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 10px; }
+  .match-detail dt { font-weight: 600; color: var(--ink-faint); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.04em; padding-top: 1px; }
+  .match-detail dd { margin: 0; color: var(--ink); }
+  .match-detail .goals-block {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-strong);
+    font-size: 12px; color: var(--ink-faint); font-style: italic;
+  }
+
+  .empty-state { padding: 48px 20px; text-align: center; color: var(--ink-faint); font-size: 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); margin-top: 10px; }
+
+  footer.source-note { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--ink-faint); line-height: 1.6; }
+
+  /* ---------- MOBILE ---------- */
+  @media (max-width: 640px) {
+    .page { padding: 0 14px 72px; }
+    .summary { grid-template-columns: repeat(4, 1fr); }
+    .summary-cell:nth-child(4) { border-right: none; }
+    .summary-cell:nth-child(n+5) { border-top: 1px solid var(--border); }
+    .filters input[type="text"] { flex: 1 1 100%; }
+    .filters select { flex: 1 1 auto; }
+    .match-row { grid-template-columns: 1fr auto; row-gap: 4px; padding: 8px 6px; }
+    .teams-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+    .cell-home { padding-right: 4px; font-size: 12.5px; }
+    .cell-away { padding-left: 4px; font-size: 12.5px; }
+    .cell-score { font-size: 14px; }
+    .match-detail { padding-left: 14px; }
+    table.opp-table { font-size: 11.5px; }
+    table.opp-table th, table.opp-table td { padding: 6px 5px; }
+    .opp-match-row { grid-template-columns: 70px 1fr 44px 1fr; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <p class="masthead-eyebrow">Football Archive &middot; Senior Men's Team</p>
+    <h1 class="masthead-title">India National Football Team</h1>
+    <p class="masthead-sub">International Football Match Database</p>
+    <p class="masthead-desc">Complete historical match results, head-to-head records, and statistical analysis, compiled from RSSSF (1938&ndash;2023) and 11v11.com (2023&ndash;present). India is shown as the listed (home-column) side in every row, with the opponent in the away column, regardless of which country actually hosted the match &mdash; see the note at the foot of the page.</p>
+  </header>
+
+  <nav class="dbnav">
+    <a href="#overview">Overview</a>
+    <a href="#opponents">Opponents</a>
+    <a href="#scorers">Goal Scorers</a>
+    <a href="#database">Matches</a>
+    <a href="#statistics">Statistics</a>
+  </nav>
+
+  <section id="overview">
+    <h2 class="section-title">National Team Overview</h2>
+    <p class="section-desc">All-time record across every match in the archive, 1938&ndash;present.</p>
+    <div class="summary" id="overviewSummary"></div>
+  </section>
+
+  <section id="opponents">
+    <h2 class="section-title">Opponent Performance</h2>
+    <p class="section-desc">Head-to-head record against every opponent India has faced. Click a row for the full history and result breakdown. Sortable by any column; reflects the filters below if any are active.</p>
+    <div class="opp-controls">
+      <input type="text" id="oppFilterInput" placeholder="Filter opponents&hellip;" autocomplete="off">
+    </div>
+    <div style="overflow-x:auto;">
+    <table class="opp-table" id="oppTable">
+      <thead>
+        <tr>
+          <th data-key="opponent">Opponent</th>
+          <th data-key="played">Played</th>
+          <th data-key="wins">Wins</th>
+          <th data-key="draws">Draws</th>
+          <th data-key="losses">Losses</th>
+          <th data-key="gf">Goals For</th>
+          <th data-key="ga">Goals Against</th>
+        </tr>
+      </thead>
+      <tbody id="oppTableBody"></tbody>
+    </table>
+    </div>
+    <div class="opp-empty" id="oppEmpty" style="display:none;">No opponents match this filter.</div>
+
+    <div class="opp-detail" id="oppDetail">
+      <div class="opp-detail-head">
+        <div>
+          <p class="opp-detail-title" id="oppDetailTitle">&mdash;</p>
+          <p class="opp-detail-sub" id="oppDetailSub"></p>
+        </div>
+        <div class="opp-stat-grid" id="oppDetailStats"></div>
+      </div>
+      <div class="pie-wrap">
+        <div id="pieChartHolder"></div>
+        <div class="pie-legend" id="pieLegend"></div>
+      </div>
+      <div class="opp-matchlist" id="oppMatchList"></div>
+    </div>
+  </section>
+
+  <section id="scorers">
+    <h2 class="section-title">All-Time Goal Scorers</h2>
+    <p class="section-desc">Individual goal-scoring records for the national team.</p>
+    <div class="not-available">
+      <strong>Not available.</strong> The source match records compiled for this archive (RSSSF's India international results table and 11v11.com's match list) report dates, opponents, scores, competitions and venues, but not individual goal events &mdash; no scorer names or goal minutes are included for any of the 549 matches in this database. Rather than invent scorer data, this section is left empty. Goal totals that <em>can</em> be derived from the match-level scores &mdash; goals by decade and by competition &mdash; are shown in the Statistics section below.
+    </div>
+  </section>
+
+  <section id="database-wrap">
+    <h2 class="section-title">Match Database</h2>
+    <p class="section-desc">Every match, oldest to newest, grouped by year.</p>
+
+    <div class="filters">
+      <input type="text" id="searchBox" placeholder="Search opponent, competition, venue or year&hellip;" autocomplete="off">
+      <select id="yearFilter"><option value="">All years</option></select>
+      <select id="resultFilter">
+        <option value="">All results</option>
+        <option value="win">Wins</option>
+        <option value="draw">Draws</option>
+        <option value="loss">Losses</option>
+      </select>
+      <select id="competitionFilter"><option value="">All competitions</option></select>
+      <input type="text" id="scorerFilter" placeholder="Goal scorer&hellip;" disabled title="Not available in this dataset">
+      <button id="resetBtn" type="button">Reset filters</button>
+    </div>
+    <p class="result-count" id="resultCount"></p>
+
+    <div class="legend">
+      <span class="legend-item"><span class="legend-swatch win"></span>Win</span>
+      <span class="legend-item"><span class="legend-swatch draw"></span>Draw</span>
+      <span class="legend-item"><span class="legend-swatch loss"></span>Loss</span>
+    </div>
+
+    <div id="database"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">No matches found for these filters.</div>
+  </section>
+
+  <section id="statistics">
+    <h2 class="section-title">Statistics</h2>
+    <p class="section-desc">Reflects the filters set above, if any are active &mdash; otherwise the complete archive.</p>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Overall Record</h3>
+        <div id="statOverall"></div>
+      </div>
+      <div class="stat-card">
+        <h3>Goals</h3>
+        <div id="statGoals"></div>
+      </div>
+      <div class="stat-card">
+        <h3>Opponents</h3>
+        <div id="statOpponents"></div>
+      </div>
+      <div class="stat-card">
+        <h3>Scorers</h3>
+        <div id="statScorers"></div>
+      </div>
+      <div class="stat-card" style="grid-column: 1 / -1;">
+        <h3>Goals by Decade</h3>
+        <div id="statDecades"></div>
+      </div>
+      <div class="stat-card" style="grid-column: 1 / -1;">
+        <h3>Goals by Competition (top 8)</h3>
+        <div id="statCompetitions"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="source-note">
+    Sourced from RSSSF's India international match record (1938&ndash;2023) and 11v11.com's India match archive (2023&ndash;present), cross-checked against ESPN and match reports for 2023&ndash;2026. Venue and note fields are shown only where the source data includes them. Goal-event (scorer/minute) data is not present in the source records and is marked accordingly rather than invented. Result colouring and all head-to-head figures reflect the outcome from India's perspective. <strong>Display convention:</strong> India is listed as the home-column team and the opponent as the away-column team in every row of this database, independent of the match's actual venue or the fixture's official home/away designation &mdash; scores are unchanged, only the left/right column placement is standardised. The Venue field in each match's expanded detail still shows where the match was actually played.
+  </footer>
+
+</div>
+
+<script id="match-data" type="application/json">[{"date":"1938-09-03","home_team":"India","away_team":"Australia","home_score":3,"away_score":5,"competition":"Friendly","venue":"Sydney, Australia","notes":""},{"date":"1938-09-10","home_team":"India","away_team":"Australia","home_score":4,"away_score":4,"competition":"Friendly","venue":"Brisbane, Australia","notes":""},{"date":"1938-09-17","home_team":"India","away_team":"Australia","home_score":4,"away_score":1,"competition":"Friendly","venue":"Newcastle, Australia","notes":""},{"date":"1938-09-24","home_team":"India","away_team":"Australia","home_score":4,"away_score":5,"competition":"Friendly","venue":"Sydney, Australia","notes":""},{"date":"1938-10-01","home_team":"India","away_team":"Australia","home_score":1,"away_score":3,"competition":"Friendly","venue":"Melbourne, Australia","notes":""},{"date":"1948-07-31","home_team":"India","away_team":"France","home_score":1,"away_score":2,"competition":"Olympic Games","venue":"London, England","notes":""},{"date":"1951-03-04","home_team":"India","away_team":"Indonesia","home_score":3,"away_score":0,"competition":"Asian Games","venue":"New Delhi, India","notes":""},{"date":"1951-03-07","home_team":"India","away_team":"Afghanistan","home_score":3,"away_score":0,"competition":"Asian Games","venue":"New Delhi, India","notes":""},{"date":"1951-03-10","home_team":"India","away_team":"Iran","home_score":1,"away_score":0,"competition":"Asian Games","venue":"New Delhi, India","notes":""},{"date":"1952-03-09","home_team":"India","away_team":"Ceylon","home_score":3,"away_score":0,"competition":"Colombo Cup","venue":"Colombo, Sri Lanka","notes":""},{"date":"1952-03-16","home_team":"India","away_team":"Burma","home_score":4,"away_score":0,"competition":"Colombo Cup","venue":"Colombo, Sri Lanka","notes":""},{"date":"1952-03-23","home_team":"India","away_team":"Pakistan","home_score":0,"away_score":0,"competition":"Colombo Cup","venue":"Colombo, Sri Lanka","notes":""},{"date":"1952-07-15","home_team":"India","away_team":"Yugoslavia","home_score":1,"away_score":10,"competition":"Olympic Games","venue":"Helsinki, Finland","notes":""},{"date":"1953-10-23","home_team":"India","away_team":"Pakistan","home_score":1,"away_score":0,"competition":"Colombo Cup","venue":"Rangoon, Burma","notes":""},{"date":"1953-10-27","home_team":"India","away_team":"Ceylon","home_score":2,"away_score":0,"competition":"Colombo Cup","venue":"Rangoon, Burma","notes":""},{"date":"1953-10-31","home_team":"India","away_team":"Burma","home_score":4,"away_score":2,"competition":"Colombo Cup","venue":"Rangoon, Burma","notes":""},{"date":"1954-05-03","home_team":"India","away_team":"Japan","home_score":3,"away_score":2,"competition":"Asian Games","venue":"Manila, Philippines","notes":""},{"date":"1954-05-05","home_team":"India","away_team":"Indonesia","home_score":0,"away_score":4,"competition":"Asian Games","venue":"Manila, Philippines","notes":""},{"date":"1954-12-18","home_team":"India","away_team":"Ceylon","home_score":1,"away_score":1,"competition":"Colombo Cup","venue":"Calcutta, India","notes":""},{"date":"1954-12-23","home_team":"India","away_team":"Burma","home_score":2,"away_score":1,"competition":"Colombo Cup","venue":"Calcutta, India","notes":""},{"date":"1954-12-26","home_team":"India","away_team":"Pakistan","home_score":3,"away_score":1,"competition":"Colombo Cup","venue":"Calcutta, India","notes":""},{"date":"1955-09-16","home_team":"India","away_team":"Soviet Union","home_score":1,"away_score":11,"competition":"Friendly","venue":"Moskva, Soviet Union","notes":""},{"date":"1955-12-18","home_team":"India","away_team":"Ceylon","home_score":4,"away_score":3,"competition":"Colombo Cup","venue":"Dacca, East Pakistan","notes":""},{"date":"1955-12-20","home_team":"India","away_team":"Burma","home_score":5,"away_score":2,"competition":"Colombo Cup","venue":"Dacca, East Pakistan","notes":""},{"date":"1955-12-24","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":1,"competition":"Colombo Cup","venue":"Dacca, East Pakistan","notes":""},{"date":"1956-06-17","home_team":"India","away_team":"China","home_score":0,"away_score":1,"competition":"Friendly","venue":"New Delhi, India","notes":""},{"date":"1956-12-01","home_team":"India","away_team":"Australia","home_score":4,"away_score":2,"competition":"Olympic Games","venue":"Melbourne, Australia","notes":""},{"date":"1956-12-04","home_team":"India","away_team":"Yugoslavia","home_score":1,"away_score":4,"competition":"Olympic Games","venue":"Melbourne, Australia","notes":""},{"date":"1956-12-07","home_team":"India","away_team":"Bulgaria","home_score":0,"away_score":3,"competition":"Olympic Games","venue":"Melbourne, Australia","notes":""},{"date":"1956-12-12","home_team":"India","away_team":"Australia","home_score":7,"away_score":1,"competition":"Friendly","venue":"Sydney, Australia","notes":""},{"date":"1958-05-26","home_team":"India","away_team":"Burma","home_score":3,"away_score":2,"competition":"Asian Games","venue":"Tokyo, Japan","notes":""},{"date":"1958-05-28","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":2,"competition":"Asian Games","venue":"Tokyo, Japan","notes":""},{"date":"1958-05-30","home_team":"India","away_team":"Hong Kong","home_score":5,"away_score":2,"competition":"Asian Games","venue":"Tokyo, Japan","notes":"a.e.t."},{"date":"1958-05-31","home_team":"India","away_team":"South Korea","home_score":1,"away_score":3,"competition":"Asian Games","venue":"Tokyo, Japan","notes":""},{"date":"1958-06-01","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":4,"competition":"Asian Games","venue":"Tokyo, Japan","notes":""},{"date":"1959-08-27","home_team":"India","away_team":"Afghanistan","home_score":5,"away_score":2,"competition":"Olympic Games Qualifier","venue":"Kabul, Afghanistan","notes":""},{"date":"1959-08-31","home_team":"India","away_team":"Singapore","home_score":2,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaya","notes":""},{"date":"1959-09-03","home_team":"India","away_team":"Hong Kong","home_score":2,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaya","notes":""},{"date":"1959-09-04","home_team":"India","away_team":"Malaya","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaya","notes":""},{"date":"1959-09-06","home_team":"India","away_team":"South Vietnam","home_score":2,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaya","notes":""},{"date":"1959-09-08","home_team":"India","away_team":"South Korea","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Penang, Malaysia","notes":""},{"date":"1959-12-07","home_team":"India","away_team":"Pakistan","home_score":1,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Cochin, India","notes":""},{"date":"1959-12-08","home_team":"India","away_team":"Israel","home_score":1,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Cochin, India","notes":""},{"date":"1959-12-11","home_team":"India","away_team":"Iran","home_score":3,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Cochin, India","notes":""},{"date":"1959-12-13","home_team":"India","away_team":"Pakistan","home_score":0,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Cochin, India","notes":""},{"date":"1959-12-16","home_team":"India","away_team":"Israel","home_score":1,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Cochin, India","notes":""},{"date":"1959-12-18","home_team":"India","away_team":"Iran","home_score":1,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Cochin, India","notes":""},{"date":"1960-04-14","home_team":"India","away_team":"Indonesia","home_score":4,"away_score":2,"competition":"Olympic Games Qualifier","venue":"Calcutta, India","notes":""},{"date":"1960-04-30","home_team":"India","away_team":"Indonesia","home_score":2,"away_score":0,"competition":"Olympic Games Qualifier","venue":"Jakarta, Indonesia","notes":""},{"date":"1960-08-21","home_team":"India","away_team":"Tunisia","home_score":2,"away_score":2,"competition":"Friendly","venue":"Roma, Italy","notes":""},{"date":"1960-08-26","home_team":"India","away_team":"Hungary","home_score":1,"away_score":2,"competition":"Olympic Games","venue":"L'Aquila, Italy","notes":""},{"date":"1960-08-29","home_team":"India","away_team":"France","home_score":1,"away_score":1,"competition":"Olympic Games","venue":"Grosetto, Italy","notes":""},{"date":"1960-09-01","home_team":"India","away_team":"Peru","home_score":1,"away_score":3,"competition":"Olympic Games","venue":"Pescara, Italy","notes":""},{"date":"1961-08-03","home_team":"India","away_team":"South Vietnam","home_score":1,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaya","notes":""},{"date":"1961-08-06","home_team":"India","away_team":"Japan","home_score":1,"away_score":3,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaya","notes":""},{"date":"1961-08-09","home_team":"India","away_team":"Malaya","home_score":2,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaya","notes":""},{"date":"1962-08-26","home_team":"India","away_team":"South Korea","home_score":0,"away_score":2,"competition":"Asian Games","venue":"Jakarta, Indonesia","notes":""},{"date":"1962-08-28","home_team":"India","away_team":"Thailand","home_score":4,"away_score":1,"competition":"Asian Games","venue":"Jakarta, Indonesia","notes":""},{"date":"1962-08-29","home_team":"India","away_team":"Japan","home_score":2,"away_score":0,"competition":"Asian Games","venue":"Jakarta, Indonesia","notes":""},{"date":"1962-09-01","home_team":"India","away_team":"South Vietnam","home_score":3,"away_score":2,"competition":"Asian Games","venue":"Jakarta, Indonesia","notes":""},{"date":"1962-09-04","home_team":"India","away_team":"South Korea","home_score":2,"away_score":1,"competition":"Asian Games","venue":"Jakarta, Indonesia","notes":""},{"date":"1963-11-27","home_team":"India","away_team":"Ceylon","home_score":5,"away_score":3,"competition":"Olympic Games Qualifier","venue":"Colombo, Sri Lanka","notes":""},{"date":"1963-12-07","home_team":"India","away_team":"Ceylon","home_score":7,"away_score":1,"competition":"Olympic Games Qualifier","venue":"Bangalore, India","notes":""},{"date":"1964-05-27","home_team":"India","away_team":"South Korea","home_score":2,"away_score":0,"competition":"Asian Nations Cup","venue":"Haifa, Israel","notes":""},{"date":"1964-05-29","home_team":"India","away_team":"Israel","home_score":0,"away_score":2,"competition":"Asian Nations Cup","venue":"Tel Aviv, Israel","notes":""},{"date":"1964-06-02","home_team":"India","away_team":"Hong Kong","home_score":3,"away_score":1,"competition":"Asian Nations Cup","venue":"Tel Aviv, Israel","notes":""},{"date":"1964-06-06","home_team":"India","away_team":"Iran","home_score":0,"away_score":3,"competition":"Olympic Games Qualifier","venue":"Amjadiah, Iran","notes":""},{"date":"1964-06-19","home_team":"India","away_team":"Iran","home_score":1,"away_score":3,"competition":"Olympic Games Qualifier","venue":"New Delhi, India","notes":""},{"date":"1964-08-24","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":"a.e.t.(*1)"},{"date":"1964-08-27","home_team":"India","away_team":"Cambodia","home_score":4,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1964-08-29","home_team":"India","away_team":"Thailand","home_score":2,"away_score":1,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1964-09-06","home_team":"India","away_team":"Burma","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1965-08-18","home_team":"India","away_team":"Hong Kong","home_score":2,"away_score":2,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1965-08-21","home_team":"India","away_team":"Malaysia","home_score":3,"away_score":0,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1965-08-23","home_team":"India","away_team":"South Korea","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1965-08-25","home_team":"India","away_team":"South Vietnam","home_score":2,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1965-08-27","home_team":"India","away_team":"Burma","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1966-08-13","home_team":"India","away_team":"Hong Kong","home_score":2,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1966-08-22","home_team":"India","away_team":"Singapore","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1966-08-24","home_team":"India","away_team":"Taiwan","home_score":1,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1966-08-26","home_team":"India","away_team":"South Vietnam","home_score":1,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1966-08-28","home_team":"India","away_team":"South Korea","home_score":1,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1966-12-10","home_team":"India","away_team":"Japan","home_score":1,"away_score":2,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1966-12-12","home_team":"India","away_team":"Malaysia","home_score":2,"away_score":1,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1966-12-13","home_team":"India","away_team":"Iran","home_score":1,"away_score":4,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1967-08-12","home_team":"India","away_team":"Thailand","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1967-08-16","home_team":"India","away_team":"Hong Kong","home_score":4,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1967-08-19","home_team":"India","away_team":"Malaysia","home_score":0,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1967-08-20","home_team":"India","away_team":"South Vietnam","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1967-08-22","home_team":"India","away_team":"Taiwan","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":"a.e.t.(*2)"},{"date":"1967-08-26","home_team":"India","away_team":"Indonesia","home_score":0,"away_score":3,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1967-11-12","home_team":"India","away_team":"Burma","home_score":0,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Rangoon, Burma","notes":""},{"date":"1967-11-15","home_team":"India","away_team":"Pakistan","home_score":1,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Rangoon, Burma","notes":""},{"date":"1967-11-18","home_team":"India","away_team":"Cambodia","home_score":1,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Rangoon, Burma","notes":""},{"date":"1968-08-11","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1968-08-12","home_team":"India","away_team":"South Vietnam","home_score":3,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1968-08-14","home_team":"India","away_team":"Hong Kong","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1968-08-15","home_team":"India","away_team":"Thailand","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1968-08-18","home_team":"India","away_team":"Burma","home_score":3,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1968-08-23","home_team":"India","away_team":"South Korea","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1969-11-01","home_team":"India","away_team":"Burma","home_score":0,"away_score":6,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1969-11-03","home_team":"India","away_team":"Singapore","home_score":3,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1969-11-08","home_team":"India","away_team":"Thailand","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1970-07-30","home_team":"India","away_team":"Taiwan","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1970-08-01","home_team":"India","away_team":"Malaysia","home_score":3,"away_score":1,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1970-08-03","home_team":"India","away_team":"Burma","home_score":0,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1970-08-09","home_team":"India","away_team":"South Vietnam","home_score":2,"away_score":1,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1970-08-13","home_team":"India","away_team":"South Korea","home_score":2,"away_score":3,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1970-08-15","home_team":"India","away_team":"Hong Kong","home_score":3,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1970-12-10","home_team":"India","away_team":"Thailand","home_score":2,"away_score":2,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1970-12-12","home_team":"India","away_team":"South Vietnam","home_score":2,"away_score":0,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1970-12-15","home_team":"India","away_team":"Indonesia","home_score":3,"away_score":0,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1970-12-17","home_team":"India","away_team":"Japan","home_score":0,"away_score":1,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1970-12-18","home_team":"India","away_team":"Burma","home_score":0,"away_score":2,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1970-12-19","home_team":"India","away_team":"Japan","home_score":1,"away_score":0,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1971-08-06","home_team":"India","away_team":"Burma","home_score":1,"away_score":9,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1971-08-09","home_team":"India","away_team":"Singapore","home_score":2,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1971-08-12","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":3,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1971-08-16","home_team":"India","away_team":"Philippines","home_score":5,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1971-08-17","home_team":"India","away_team":"Hong Kong","home_score":1,"away_score":2,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1971-08-23","home_team":"India","away_team":"Indonesia","home_score":2,"away_score":1,"competition":"Pesta Sukan Cup","venue":"Singapore, Singapore","notes":"a.e.t."},{"date":"1971-08-26","home_team":"India","away_team":"Malaysia","home_score":6,"away_score":0,"competition":"Pesta Sukan Cup","venue":"Singapore, Singapore","notes":""},{"date":"1971-08-28","home_team":"India","away_team":"South Vietnam","home_score":0,"away_score":0,"competition":"Pesta Sukan Cup","venue":"Singapore, Singapore","notes":""},{"date":"1971-09-18","home_team":"India","away_team":"Soviet Union","home_score":0,"away_score":5,"competition":"Friendly","venue":"Moskva, Soviet Union","notes":""},{"date":"1972-03-21","home_team":"India","away_team":"Burma","home_score":3,"away_score":4,"competition":"Olympic Games Qualifier","venue":"Rangoon, Burma","notes":""},{"date":"1972-03-25","home_team":"India","away_team":"Indonesia","home_score":2,"away_score":4,"competition":"Olympic Games Qualifier","venue":"Rangoon, Burma","notes":""},{"date":"1972-03-28","home_team":"India","away_team":"Israel","home_score":0,"away_score":1,"competition":"Olympic Games Qualifier","venue":"Rangoon, Burma","notes":""},{"date":"1973-07-27","home_team":"India","away_team":"South Vietnam","home_score":2,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1973-07-29","home_team":"India","away_team":"Thailand","home_score":2,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1973-07-31","home_team":"India","away_team":"Khmer Republic","home_score":3,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1973-08-04","home_team":"India","away_team":"Malaysia","home_score":0,"away_score":4,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1973-08-09","home_team":"India","away_team":"South Vietnam","home_score":1,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":"p.s.o. 4-5"},{"date":"1974-07-23","home_team":"India","away_team":"Thailand","home_score":4,"away_score":2,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1974-07-25","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":4,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1974-07-29","home_team":"India","away_team":"Hong Kong","home_score":2,"away_score":2,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":""},{"date":"1974-08-02","home_team":"India","away_team":"Indonesia","home_score":0,"away_score":0,"competition":"Merdeka Tournament","venue":"Ipoh, Malaysia","notes":"p.s.o. 2-4"},{"date":"1974-09-02","home_team":"India","away_team":"Iraq","home_score":0,"away_score":3,"competition":"Asian Games","venue":"Tehran, Iran","notes":""},{"date":"1974-09-04","home_team":"India","away_team":"China","home_score":1,"away_score":7,"competition":"Asian Games","venue":"Tehran, Iran","notes":""},{"date":"1974-09-06","home_team":"India","away_team":"North Korea","home_score":1,"away_score":4,"competition":"Asian Games","venue":"Tehran, Iran","notes":""},{"date":"1976-07-24","home_team":"India","away_team":"Afghanistan","home_score":1,"away_score":1,"competition":"Friendly","venue":"Kabul, Afghanistan","notes":""},{"date":"1976-08-08","home_team":"India","away_team":"Japan","home_score":1,"away_score":5,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1976-08-10","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":5,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1976-08-11","home_team":"India","away_team":"Thailand","home_score":2,"away_score":6,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1976-08-13","home_team":"India","away_team":"Burma","home_score":2,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1976-08-14","home_team":"India","away_team":"Indonesia","home_score":3,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1976-08-16","home_team":"India","away_team":"South Korea","home_score":0,"away_score":8,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1976-09-11","home_team":"India","away_team":"South Korea","home_score":0,"away_score":4,"competition":"President's Cup","venue":"Seoul, South Korea","notes":""},{"date":"1976-09-15","home_team":"India","away_team":"Singapore","home_score":1,"away_score":2,"competition":"President's Cup","venue":"Seoul, South Korea","notes":""},{"date":"1976-09-19","home_team":"India","away_team":"Malaysia","home_score":0,"away_score":4,"competition":"President's Cup","venue":"Seoul, South Korea","notes":""},{"date":"1977-09-05","home_team":"India","away_team":"South Korea","home_score":0,"away_score":3,"competition":"President's Cup","venue":"Busan, South Korea","notes":""},{"date":"1977-09-07","home_team":"India","away_team":"Thailand","home_score":0,"away_score":4,"competition":"President's Cup","venue":"Seoul, South Korea","notes":""},{"date":"1977-10-29","home_team":"India","away_team":"South Korea","home_score":1,"away_score":0,"competition":"King's Cup","venue":"Bangkok, Thailand","notes":""},{"date":"1977-10-31","home_team":"India","away_team":"Thailand","home_score":1,"away_score":1,"competition":"King's Cup","venue":"Bangkok, Thailand","notes":""},{"date":"1977-11-04","home_team":"India","away_team":"Singapore","home_score":2,"away_score":1,"competition":"King's Cup","venue":"Bangkok, Thailand","notes":""},{"date":"1977-11-07","home_team":"India","away_team":"Indonesia","home_score":2,"away_score":1,"competition":"King's Cup","venue":"Bangkok, Thailand","notes":""},{"date":"1977-11-10","home_team":"India","away_team":"Malaysia","home_score":0,"away_score":3,"competition":"King's Cup","venue":"Bangkok, Thailand","notes":""},{"date":"1978-12-10","home_team":"India","away_team":"Bangladesh","home_score":3,"away_score":0,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1978-12-14","home_team":"India","away_team":"Malaysia","home_score":0,"away_score":1,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1978-12-16","home_team":"India","away_team":"Kuwait","home_score":1,"away_score":6,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1978-12-18","home_team":"India","away_team":"North Korea","home_score":1,"away_score":3,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1978-12-20","home_team":"India","away_team":"Iraq","home_score":0,"away_score":3,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1980-02-24","home_team":"India","away_team":"China","home_score":0,"away_score":1,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1980-02-26","home_team":"India","away_team":"Singapore","home_score":0,"away_score":1,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1980-03-03","home_team":"India","away_team":"Sri Lanka","home_score":4,"away_score":0,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1980-03-07","home_team":"India","away_team":"Iran","home_score":0,"away_score":2,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1980-03-10","home_team":"India","away_team":"North Korea","home_score":1,"away_score":2,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1981-09-01","home_team":"India","away_team":"New Zealand","home_score":0,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1981-09-03","home_team":"India","away_team":"Japan","home_score":2,"away_score":3,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1981-09-05","home_team":"India","away_team":"UA Emirates","home_score":2,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1981-09-11","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1981-09-15","home_team":"India","away_team":"Malaysia","home_score":2,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1981-10-26","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":2,"competition":"Friendly","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"1981-10-28","home_team":"India","away_team":"UA Emirates","home_score":1,"away_score":3,"competition":"Friendly","venue":"Sharjah, UA Emirates","notes":""},{"date":"1982-02-16","home_team":"India","away_team":"China","home_score":1,"away_score":1,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1982-02-18","home_team":"India","away_team":"South Korea","home_score":2,"away_score":2,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1982-02-25","home_team":"India","away_team":"Uruguay","home_score":1,"away_score":3,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1982-06-05","home_team":"India","away_team":"Indonesia","home_score":0,"away_score":1,"competition":"President's Cup","venue":"Seoul, South Korea","notes":""},{"date":"1982-06-09","home_team":"India","away_team":"South Korea","home_score":0,"away_score":1,"competition":"President's Cup","venue":"Busan, South Korea","notes":""},{"date":"1982-06-13","home_team":"India","away_team":"Bahrain","home_score":0,"away_score":0,"competition":"President's Cup","venue":"Incheon, South Korea","notes":""},{"date":"1982-08-06","home_team":"India","away_team":"Thailand","home_score":0,"away_score":0,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1982-08-09","home_team":"India","away_team":"Ghana","home_score":0,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1982-08-11","home_team":"India","away_team":"Singapore","home_score":0,"away_score":3,"competition":"Merdeka Tournament","venue":"Penang, Malaysia","notes":""},{"date":"1982-11-20","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":0,"competition":"Asian Games","venue":"New Delhi, India","notes":""},{"date":"1982-11-22","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":0,"competition":"Asian Games","venue":"New Delhi, India","notes":""},{"date":"1982-11-24","home_team":"India","away_team":"China","home_score":2,"away_score":2,"competition":"Asian Games","venue":"New Delhi, India","notes":""},{"date":"1982-11-27","home_team":"India","away_team":"Saudi Arabia","home_score":0,"away_score":1,"competition":"Asian Games","venue":"New Delhi, India","notes":""},{"date":"1983-10-01","home_team":"India","away_team":"Saudi Arabia","home_score":1,"away_score":2,"competition":"Olympic Games Qualifier","venue":"New Delhi, India","notes":""},{"date":"1983-10-17","home_team":"India","away_team":"Singapore","home_score":1,"away_score":2,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1983-10-19","home_team":"India","away_team":"Indonesia","home_score":4,"away_score":0,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1983-10-22","home_team":"India","away_team":"Malaysia","home_score":3,"away_score":3,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1983-10-25","home_team":"India","away_team":"Malaysia","home_score":0,"away_score":2,"competition":"Olympic Games Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"1983-10-29","home_team":"India","away_team":"Singapore","home_score":1,"away_score":0,"competition":"Olympic Games Qualifier","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1983-10-31","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":0,"competition":"Olympic Games Qualifier","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1983-11-06","home_team":"India","away_team":"Saudi Arabia","home_score":0,"away_score":5,"competition":"Olympic Games Qualifier","venue":"Riyadh, Saudi Arabia","notes":""},{"date":"1984-01-11","home_team":"India","away_team":"Poland","home_score":1,"away_score":2,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1984-01-14","home_team":"India","away_team":"Argentina","home_score":0,"away_score":1,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1984-01-25","home_team":"India","away_team":"China","home_score":0,"away_score":3,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1984-06-09","home_team":"India","away_team":"Trinidad/Tobago","home_score":3,"away_score":1,"competition":"Friendly","venue":"San Fernando, Trinidad","notes":""},{"date":"1984-06-11","home_team":"India","away_team":"Trinidad/Tobago","home_score":0,"away_score":3,"competition":"Friendly","venue":"San Fernando, Trinidad","notes":""},{"date":"1984-06-16","home_team":"India","away_team":"Suriname","home_score":2,"away_score":6,"competition":"Friendly","venue":"Paramaribo, Suriname","notes":""},{"date":"1984-06-19","home_team":"India","away_team":"Suriname","home_score":1,"away_score":4,"competition":"Friendly","venue":"Paramaribo, Suriname","notes":""},{"date":"1984-06-22","home_team":"India","away_team":"Trinidad/Tobago","home_score":0,"away_score":3,"competition":"Friendly","venue":"Arima, Trinidad & Tobago","notes":""},{"date":"1984-08-21","home_team":"India","away_team":"China","home_score":0,"away_score":2,"competition":"Great Wall Cup","venue":"Beijing, China","notes":""},{"date":"1984-10-12","home_team":"India","away_team":"North Yemen","home_score":4,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1984-10-14","home_team":"India","away_team":"Malaysia","home_score":2,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1984-10-17","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1984-10-19","home_team":"India","away_team":"South Korea","home_score":0,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1984-12-02","home_team":"India","away_team":"Singapore","home_score":0,"away_score":2,"competition":"Asian Nations Cup","venue":"Singapore, Singapore","notes":""},{"date":"1984-12-04","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":2,"competition":"Asian Nations Cup","venue":"Singapore, Singapore","notes":""},{"date":"1984-12-07","home_team":"India","away_team":"Iran","home_score":0,"away_score":0,"competition":"Asian Nations Cup","venue":"Singapore, Singapore","notes":""},{"date":"1984-12-09","home_team":"India","away_team":"China","home_score":0,"away_score":3,"competition":"Asian Nations Cup","venue":"Singapore, Singapore","notes":""},{"date":"1985-01-31","home_team":"India","away_team":"Morocco","home_score":0,"away_score":1,"competition":"Nehru Cup","venue":"Cochin, India","notes":""},{"date":"1985-03-21","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":2,"competition":"World Cup Qualifier","venue":"Jakarta, Indonesia","notes":""},{"date":"1985-03-26","home_team":"India","away_team":"Thailand","home_score":0,"away_score":0,"competition":"World Cup Qualifier","venue":"Bangkok, Thailand","notes":""},{"date":"1985-03-30","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":1,"competition":"World Cup Qualifier","venue":"Dhaka, Bangladesh","notes":""},{"date":"1985-04-06","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":1,"competition":"World Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1985-04-09","home_team":"India","away_team":"Thailand","home_score":1,"away_score":1,"competition":"World Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1985-04-12","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":1,"competition":"World Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1985-12-21","home_team":"India","away_team":"Nepal","home_score":2,"away_score":0,"competition":"SAFF Games","venue":"Dhaka, Bangladesh","notes":""},{"date":"1985-12-23","home_team":"India","away_team":"Bhutan","home_score":3,"away_score":0,"competition":"SAFF Games","venue":"Dhaka, Bangladesh","notes":""},{"date":"1985-12-25","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":1,"competition":"SAFF Games","venue":"Dhaka, Bangladesh","notes":"p.s.o. 4-1"},{"date":"1986-01-25","home_team":"India","away_team":"China","home_score":0,"away_score":0,"competition":"Nehru Cup","venue":"Trivandrum, India","notes":""},{"date":"1986-01-30","home_team":"India","away_team":"Peru","home_score":0,"away_score":1,"competition":"Nehru Cup","venue":"Trivandrum, India","notes":""},{"date":"1986-06-04","home_team":"India","away_team":"Burma","home_score":1,"away_score":3,"competition":"Friendly","venue":"Rangoon, Burma","notes":""},{"date":"1986-07-24","home_team":"India","away_team":"Malaysia","home_score":0,"away_score":3,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1986-07-30","home_team":"India","away_team":"Thailand","home_score":3,"away_score":1,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"1986-09-20","home_team":"India","away_team":"South Korea","home_score":0,"away_score":3,"competition":"Asian Games","venue":"Busan, South Korea","notes":""},{"date":"1986-09-22","home_team":"India","away_team":"China","home_score":1,"away_score":2,"competition":"Asian Games","venue":"Busan, South Korea","notes":""},{"date":"1986-09-26","home_team":"India","away_team":"Bahrain","home_score":0,"away_score":3,"competition":"Asian Games","venue":"Busan, South Korea","notes":""},{"date":"1987-11-21","home_team":"India","away_team":"Pakistan","home_score":0,"away_score":0,"competition":"SAFF Games","venue":"Calcutta, India","notes":""},{"date":"1987-11-23","home_team":"India","away_team":"Maldives","home_score":5,"away_score":0,"competition":"SAFF Games","venue":"Calcutta, India","notes":""},{"date":"1987-11-26","home_team":"India","away_team":"Nepal","home_score":1,"away_score":0,"competition":"SAFF Games","venue":"Calcutta, India","notes":""},{"date":"1988-02-06","home_team":"India","away_team":"Bangladesh","home_score":0,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"1988-02-09","home_team":"India","away_team":"Thailand","home_score":0,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"1988-02-11","home_team":"India","away_team":"North Yemen","home_score":0,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"1988-02-13","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"1988-02-16","home_team":"India","away_team":"China","home_score":0,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"1989-10-23","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":1,"competition":"SAFF Games","venue":"Islamabad, Pakistan","notes":""},{"date":"1989-10-25","home_team":"India","away_team":"Sri Lanka","home_score":2,"away_score":1,"competition":"SAFF Games","venue":"Islamabad, Pakistan","notes":""},{"date":"1989-10-26","home_team":"India","away_team":"Nepal","home_score":2,"away_score":1,"competition":"SAFF Games","venue":"Islamabad, Pakistan","notes":""},{"date":"1991-01-17","home_team":"India","away_team":"Hungary","home_score":1,"away_score":2,"competition":"Nehru Cup","venue":"Trivandrum, India","notes":""},{"date":"1991-12-22","home_team":"India","away_team":"Pakistan","home_score":0,"away_score":0,"competition":"SAFF Games","venue":"Colombo, Sri Lanka","notes":""},{"date":"1991-12-26","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":2,"competition":"SAFF Games","venue":"Colombo, Sri Lanka","notes":""},{"date":"1992-05-09","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1992-05-13","home_team":"India","away_team":"Iran","home_score":0,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Calcutta, India","notes":""},{"date":"1993-01-20","home_team":"India","away_team":"Finland","home_score":0,"away_score":0,"competition":"Nehru Cup","venue":"Madras, India","notes":""},{"date":"1993-01-24","home_team":"India","away_team":"Cameroon","home_score":1,"away_score":1,"competition":"Nehru Cup","venue":"Madras, India","notes":""},{"date":"1993-01-26","home_team":"India","away_team":"Finland","home_score":0,"away_score":2,"competition":"Nehru Cup","venue":"Madras, India","notes":""},{"date":"1993-01-30","home_team":"India","away_team":"Cameroon","home_score":2,"away_score":2,"competition":"Nehru Cup","venue":"Madras, India","notes":""},{"date":"1993-05-07","home_team":"India","away_team":"Lebanon","home_score":2,"away_score":2,"competition":"World Cup Qualifier","venue":"Beirut, Lebanon","notes":""},{"date":"1993-05-11","home_team":"India","away_team":"Hong Kong","home_score":1,"away_score":2,"competition":"World Cup Qualifier","venue":"Beirut, Lebanon","notes":""},{"date":"1993-05-13","home_team":"India","away_team":"South Korea","home_score":0,"away_score":3,"competition":"World Cup Qualifier","venue":"Beirut, Lebanon","notes":""},{"date":"1993-05-15","home_team":"India","away_team":"Bahrain","home_score":1,"away_score":2,"competition":"World Cup Qualifier","venue":"Beirut, Lebanon","notes":""},{"date":"1993-06-07","home_team":"India","away_team":"Bahrain","home_score":0,"away_score":3,"competition":"World Cup Qualifier","venue":"Seoul, South Korea","notes":""},{"date":"1993-06-09","home_team":"India","away_team":"South Korea","home_score":0,"away_score":7,"competition":"World Cup Qualifier","venue":"Seoul, South Korea","notes":""},{"date":"1993-06-11","home_team":"India","away_team":"Lebanon","home_score":1,"away_score":2,"competition":"World Cup Qualifier","venue":"Seoul, South Korea","notes":""},{"date":"1993-06-13","home_team":"India","away_team":"Hong Kong","home_score":3,"away_score":1,"competition":"World Cup Qualifier","venue":"Seoul, South Korea","notes":""},{"date":"1993-07-16","home_team":"India","away_team":"Sri Lanka","home_score":2,"away_score":0,"competition":"SAARC Tournament","venue":"Lahore, Pakistan","notes":""},{"date":"1993-07-21","home_team":"India","away_team":"Nepal","home_score":1,"away_score":0,"competition":"SAARC Tournament","venue":"Lahore, Pakistan","notes":""},{"date":"1993-07-23","home_team":"India","away_team":"Pakistan","home_score":1,"away_score":1,"competition":"SAARC Tournament","venue":"Lahore, Pakistan","notes":""},{"date":"1993-12-22","home_team":"India","away_team":"Sri Lanka","home_score":2,"away_score":0,"competition":"SAFF Games","venue":"Dhaka, Bangladesh","notes":""},{"date":"1993-12-24","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":2,"competition":"SAFF Games","venue":"Dhaka, Bangladesh","notes":""},{"date":"1993-12-26","home_team":"India","away_team":"Nepal","home_score":2,"away_score":2,"competition":"SAFF Games","venue":"Dhaka, Bangladesh","notes":"p.s.o. 3-4"},{"date":"1994-09-14","home_team":"India","away_team":"Bangladesh","home_score":4,"away_score":2,"competition":"Qatar Independence Cup","venue":"Doha, Qatar","notes":""},{"date":"1994-09-18","home_team":"India","away_team":"Yemen","home_score":0,"away_score":2,"competition":"Qatar Independence Cup","venue":"Doha, Qatar","notes":""},{"date":"1994-09-21","home_team":"India","away_team":"Oman","home_score":1,"away_score":4,"competition":"Qatar Independence Cup","venue":"Doha, Qatar","notes":""},{"date":"1994-09-23","home_team":"India","away_team":"Yemen","home_score":0,"away_score":2,"competition":"Qatar Independence Cup","venue":"Doha, Qatar","notes":""},{"date":"1995-03-10","home_team":"India","away_team":"Thailand","home_score":0,"away_score":5,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1995-03-12","home_team":"India","away_team":"Iraq","home_score":1,"away_score":1,"competition":"Nehru Cup","venue":"Calcutta, India","notes":""},{"date":"1995-03-29","home_team":"India","away_team":"Sri Lanka","home_score":2,"away_score":2,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Colombo, Sri Lanka","notes":""},{"date":"1995-03-31","home_team":"India","away_team":"Bangladesh","home_score":0,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Colombo, Sri Lanka","notes":"p.s.o. 4-2"},{"date":"1995-04-02","home_team":"India","away_team":"Sri Lanka","home_score":0,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Colombo, Sri Lanka","notes":"a.e.t."},{"date":"1995-12-23","home_team":"India","away_team":"Sri Lanka","home_score":1,"away_score":0,"competition":"SAFF Games","venue":"Madras, India","notes":""},{"date":"1995-12-25","home_team":"India","away_team":"Nepal","home_score":3,"away_score":0,"competition":"SAFF Games","venue":"Madras, India","notes":""},{"date":"1995-12-27","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":0,"competition":"SAFF Games","venue":"Madras, India","notes":""},{"date":"1996-03-04","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":7,"competition":"Asian Cup Qualifier","venue":"Shah Alam, Malaysia","notes":""},{"date":"1996-03-06","home_team":"India","away_team":"Malaysia","home_score":2,"away_score":5,"competition":"Asian Cup Qualifier","venue":"Shah Alam, Malaysia","notes":""},{"date":"1996-09-21","home_team":"India","away_team":"Philippines","home_score":2,"away_score":0,"competition":"World Cup Qualifier","venue":"Doha, Qatar","notes":""},{"date":"1996-09-24","home_team":"India","away_team":"Sri Lanka","home_score":1,"away_score":1,"competition":"World Cup Qualifier","venue":"Doha, Qatar","notes":""},{"date":"1996-09-27","home_team":"India","away_team":"Qatar","home_score":0,"away_score":6,"competition":"World Cup Qualifier","venue":"Doha, Qatar","notes":""},{"date":"1997-04-01","home_team":"India","away_team":"China","home_score":1,"away_score":2,"competition":"Nehru Cup","venue":"Kochi, India","notes":""},{"date":"1997-04-06","home_team":"India","away_team":"Iraq","home_score":0,"away_score":1,"competition":"Nehru Cup","venue":"Kochi, India","notes":""},{"date":"1997-04-10","home_team":"India","away_team":"Iraq","home_score":1,"away_score":1,"competition":"Nehru Cup","venue":"Kochi, India","notes":"p.s.o. 2-4"},{"date":"1997-09-07","home_team":"India","away_team":"Bangladesh","home_score":3,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"1997-09-09","home_team":"India","away_team":"Maldives","home_score":2,"away_score":2,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"1997-09-11","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"1997-09-13","home_team":"India","away_team":"Maldives","home_score":5,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"1998-11-16","home_team":"India","away_team":"Uzbekistan","home_score":0,"away_score":0,"competition":"Friendly","venue":"New Delhi, India","notes":""},{"date":"1998-11-19","home_team":"India","away_team":"Uzbekistan","home_score":0,"away_score":4,"competition":"Friendly","venue":"Calcutta, India","notes":""},{"date":"1998-12-05","home_team":"India","away_team":"Nepal","home_score":1,"away_score":0,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1998-12-07","home_team":"India","away_team":"Turkmenistan","home_score":2,"away_score":3,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1998-12-09","home_team":"India","away_team":"Uzbekistan","home_score":0,"away_score":2,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1998-12-11","home_team":"India","away_team":"North Korea","home_score":0,"away_score":2,"competition":"Asian Games","venue":"Bangkok, Thailand","notes":""},{"date":"1999-04-22","home_team":"India","away_team":"Bangladesh","home_score":0,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Margao, India","notes":""},{"date":"1999-04-26","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Margao, India","notes":""},{"date":"1999-04-29","home_team":"India","away_team":"Maldives","home_score":2,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Margao, India","notes":""},{"date":"1999-05-01","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Margao, India","notes":""},{"date":"1999-09-26","home_team":"India","away_team":"Pakistan","home_score":5,"away_score":2,"competition":"SAFF Games","venue":"Kathmandu, Nepal","notes":""},{"date":"1999-09-28","home_team":"India","away_team":"Bhutan","home_score":3,"away_score":0,"competition":"SAFF Games","venue":"Kathmandu, Nepal","notes":""},{"date":"1999-09-30","home_team":"India","away_team":"Nepal","home_score":4,"away_score":0,"competition":"SAFF Games","venue":"Kathmandu, Nepal","notes":""},{"date":"1999-10-02","home_team":"India","away_team":"Bangladesh","home_score":0,"away_score":1,"competition":"SAFF Games","venue":"Kathmandu, Nepal","notes":""},{"date":"1999-10-04","home_team":"India","away_team":"Maldives","home_score":3,"away_score":1,"competition":"SAFF Games","venue":"Kathmandu, Nepal","notes":""},{"date":"1999-11-21","home_team":"India","away_team":"UA Emirates","home_score":1,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Al Ain, UA Emirates","notes":""},{"date":"1999-11-25","home_team":"India","away_team":"Uzbekistan","home_score":2,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Al Ain, UA Emirates","notes":""},{"date":"1999-11-27","home_team":"India","away_team":"Sri Lanka","home_score":3,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Al Ain, UA Emirates","notes":""},{"date":"1999-11-29","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Al Ain, UA Emirates","notes":""},{"date":"2000-05-02","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":1,"competition":"MFF Golden Jubilee Cup","venue":"Male, Maldives","notes":""},{"date":"2000-05-05","home_team":"India","away_team":"Sri Lanka","home_score":0,"away_score":1,"competition":"MFF Golden Jubilee Cup","venue":"Male, Maldives","notes":""},{"date":"2000-05-08","home_team":"India","away_team":"Maldives","home_score":0,"away_score":1,"competition":"MFF Golden Jubilee Cup","venue":"Male, Maldives","notes":""},{"date":"2000-07-29","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":0,"competition":"Friendly","venue":"Leicester, England","notes":""},{"date":"2001-01-13","home_team":"India","away_team":"Iceland","home_score":0,"away_score":3,"competition":"Sahara Millenium Cup","venue":"Kochi, India","notes":""},{"date":"2001-04-08","home_team":"India","away_team":"UA Emirates","home_score":1,"away_score":0,"competition":"World Cup Qualifier","venue":"Bangalore, India","notes":""},{"date":"2001-04-15","home_team":"India","away_team":"Yemen","home_score":1,"away_score":1,"competition":"World Cup Qualifier","venue":"Bangalore, India","notes":""},{"date":"2001-04-26","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":1,"competition":"World Cup Qualifier","venue":"Al Ain, UA Emirates","notes":""},{"date":"2001-05-04","home_team":"India","away_team":"Yemen","home_score":3,"away_score":3,"competition":"World Cup Qualifier","venue":"Sana'a, Yemen","notes":""},{"date":"2001-05-12","home_team":"India","away_team":"Brunei","home_score":1,"away_score":0,"competition":"World Cup Qualifier","venue":"Bdr. Seri Begawan, Brunei","notes":""},{"date":"2001-05-20","home_team":"India","away_team":"Brunei","home_score":5,"away_score":0,"competition":"World Cup Qualifier","venue":"Bangalore, India","notes":""},{"date":"2001-06-26","home_team":"India","away_team":"Uzbekistan","home_score":1,"away_score":2,"competition":"Merdeka Tournament","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"2002-08-29","home_team":"India","away_team":"Jamaica","home_score":0,"away_score":3,"competition":"Friendly","venue":"Watford, England","notes":""},{"date":"2002-09-01","home_team":"India","away_team":"Jamaica","home_score":0,"away_score":0,"competition":"Friendly","venue":"Wolverhampton, England","notes":""},{"date":"2003-01-10","home_team":"India","away_team":"Pakistan","home_score":0,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":""},{"date":"2003-01-12","home_team":"India","away_team":"Afghanistan","home_score":4,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":""},{"date":"2003-01-14","home_team":"India","away_team":"Sri Lanka","home_score":1,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":""},{"date":"2003-01-18","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":2,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":"a.e.t."},{"date":"2003-01-20","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":"a.e.t."},{"date":"2003-03-24","home_team":"India","away_team":"North Korea","home_score":0,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Pyongyang, North Korea","notes":""},{"date":"2003-03-30","home_team":"India","away_team":"North Korea","home_score":1,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Margao, India","notes":""},{"date":"2003-10-16","home_team":"India","away_team":"Thailand","home_score":0,"away_score":2,"competition":"Friendly","venue":"Bangkok, Thailand","notes":""},{"date":"2004-02-18","home_team":"India","away_team":"Singapore","home_score":1,"away_score":0,"competition":"World Cup Qualifier","venue":"Margao, India","notes":""},{"date":"2004-03-31","home_team":"India","away_team":"Oman","home_score":1,"away_score":5,"competition":"World Cup Qualifier","venue":"Kochi, India","notes":""},{"date":"2004-06-03","home_team":"India","away_team":"Indonesia","home_score":1,"away_score":1,"competition":"Friendly","venue":"Jakarta, Indonesia","notes":""},{"date":"2004-06-09","home_team":"India","away_team":"Japan","home_score":0,"away_score":7,"competition":"World Cup Qualifier","venue":"Saitama, Japan","notes":""},{"date":"2004-08-22","home_team":"India","away_team":"Myanmar","home_score":2,"away_score":1,"competition":"LG Cup","venue":"Ho Chi Minh, Vietnam","notes":""},{"date":"2004-08-24","home_team":"India","away_team":"Vietnam","home_score":1,"away_score":2,"competition":"LG Cup","venue":"Ho Chi Minh, Vietnam","notes":""},{"date":"2004-09-08","home_team":"India","away_team":"Japan","home_score":0,"away_score":4,"competition":"World Cup Qualifier","venue":"Kolkata, India","notes":""},{"date":"2004-10-13","home_team":"India","away_team":"Singapore","home_score":0,"away_score":2,"competition":"World Cup Qualifier","venue":"Singapore, Singapore","notes":""},{"date":"2004-11-05","home_team":"India","away_team":"Kuwait","home_score":3,"away_score":2,"competition":"Friendly","venue":"Kuwait City, Kuwait","notes":""},{"date":"2004-11-17","home_team":"India","away_team":"Oman","home_score":0,"away_score":0,"competition":"World Cup Qualifier","venue":"Muscat, Oman","notes":""},{"date":"2005-06-12","home_team":"India","away_team":"Pakistan","home_score":1,"away_score":1,"competition":"Friendly","venue":"Quetta, Pakistan","notes":""},{"date":"2005-06-16","home_team":"India","away_team":"Pakistan","home_score":1,"away_score":0,"competition":"Friendly","venue":"Peshawar, Pakistan","notes":""},{"date":"2005-06-18","home_team":"India","away_team":"Pakistan","home_score":0,"away_score":3,"competition":"Friendly","venue":"Lahore, Pakistan","notes":""},{"date":"2005-08-12","home_team":"India","away_team":"Fiji","home_score":0,"away_score":1,"competition":"Friendly","venue":"Lautoka, Fiji","notes":""},{"date":"2005-08-14","home_team":"India","away_team":"Fiji","home_score":1,"away_score":2,"competition":"Friendly","venue":"Suva, Fiji","notes":""},{"date":"2005-12-08","home_team":"India","away_team":"Nepal","home_score":2,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Karachi, Pakistan","notes":""},{"date":"2005-12-10","home_team":"India","away_team":"Bhutan","home_score":3,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Karachi, Pakistan","notes":""},{"date":"2005-12-12","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Karachi, Pakistan","notes":""},{"date":"2005-12-14","home_team":"India","away_team":"Maldives","home_score":1,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Karachi, Pakistan","notes":""},{"date":"2005-12-17","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Karachi, Pakistan","notes":""},{"date":"2006-02-18","home_team":"India","away_team":"Hong Kong","home_score":2,"away_score":2,"competition":"Friendly","venue":"Hong Kong, Hong Kong","notes":""},{"date":"2006-02-22","home_team":"India","away_team":"Japan","home_score":0,"away_score":6,"competition":"Asian Cup Qualifier","venue":"Yokohama, Japan","notes":""},{"date":"2006-03-01","home_team":"India","away_team":"Yemen","home_score":0,"away_score":3,"competition":"Asian Cup Qualifier","venue":"New Delhi, India","notes":""},{"date":"2006-08-16","home_team":"India","away_team":"Saudi Arabia","home_score":0,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Kolkata, India","notes":""},{"date":"2006-09-06","home_team":"India","away_team":"Saudi Arabia","home_score":1,"away_score":7,"competition":"Asian Cup Qualifier","venue":"Jeddah, Saudi Arabia","notes":""},{"date":"2006-10-11","home_team":"India","away_team":"Japan","home_score":0,"away_score":3,"competition":"Asian Cup Qualifier","venue":"Bangalore, India","notes":""},{"date":"2006-11-15","home_team":"India","away_team":"Yemen","home_score":1,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Sana'a, Yemen","notes":""},{"date":"2007-08-17","home_team":"India","away_team":"Cambodia","home_score":6,"away_score":0,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2007-08-20","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":0,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2007-08-23","home_team":"India","away_team":"Syria","home_score":2,"away_score":3,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2007-08-26","home_team":"India","away_team":"Kyrgyzstan","home_score":3,"away_score":0,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2007-08-29","home_team":"India","away_team":"Syria","home_score":1,"away_score":0,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2007-10-08","home_team":"India","away_team":"Lebanon","home_score":1,"away_score":4,"competition":"World Cup Qualifier","venue":"Saida, Lebanon","notes":""},{"date":"2007-10-30","home_team":"India","away_team":"Lebanon","home_score":2,"away_score":2,"competition":"World Cup Qualifier","venue":"Margao, India","notes":""},{"date":"2008-05-24","home_team":"India","away_team":"Taiwan","home_score":3,"away_score":0,"competition":"Friendly","venue":"Margao, India","notes":""},{"date":"2008-05-27","home_team":"India","away_team":"Taiwan","home_score":2,"away_score":2,"competition":"Friendly","venue":"Chennai, India","notes":""},{"date":"2008-06-03","home_team":"India","away_team":"Nepal","home_score":4,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2008-06-05","home_team":"India","away_team":"Pakistan","home_score":2,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2008-06-07","home_team":"India","away_team":"Maldives","home_score":1,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2008-06-11","home_team":"India","away_team":"Bhutan","home_score":2,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":"a.e.t."},{"date":"2008-06-14","home_team":"India","away_team":"Maldives","home_score":0,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Colombo, Sri Lanka","notes":""},{"date":"2008-07-22","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":1,"competition":"Friendly","venue":"Hyderabad, India","notes":""},{"date":"2008-07-30","home_team":"India","away_team":"Afghanistan","home_score":1,"away_score":0,"competition":"AFC Challenge Cup","venue":"Hyderabad, India","notes":""},{"date":"2008-08-01","home_team":"India","away_team":"Tajikistan","home_score":1,"away_score":1,"competition":"AFC Challenge Cup","venue":"Hyderabad, India","notes":""},{"date":"2008-08-03","home_team":"India","away_team":"Turkmenistan","home_score":2,"away_score":1,"competition":"AFC Challenge Cup","venue":"Hyderabad, India","notes":""},{"date":"2008-08-07","home_team":"India","away_team":"Myanmar","home_score":1,"away_score":0,"competition":"AFC Challenge Cup","venue":"Hyderabad, India","notes":""},{"date":"2008-08-13","home_team":"India","away_team":"Tajikistan","home_score":4,"away_score":1,"competition":"AFC Challenge Cup","venue":"New Delhi, India","notes":""},{"date":"2009-01-14","home_team":"India","away_team":"Hong Kong","home_score":1,"away_score":2,"competition":"Friendly","venue":"Hong Kong, Hong Kong","notes":""},{"date":"2009-08-19","home_team":"India","away_team":"Lebanon","home_score":0,"away_score":1,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2009-08-23","home_team":"India","away_team":"Kyrgyzstan","home_score":2,"away_score":1,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2009-08-26","home_team":"India","away_team":"Sri Lanka","home_score":3,"away_score":1,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2009-08-29","home_team":"India","away_team":"Syria","home_score":0,"away_score":1,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2009-08-31","home_team":"India","away_team":"Syria","home_score":1,"away_score":1,"competition":"Nehru Cup","venue":"New Delhi, India","notes":"p.s.o. 5-4"},{"date":"2010-09-04","home_team":"India","away_team":"Thailand","home_score":0,"away_score":1,"competition":"Friendly","venue":"Bangkok, Thailand","notes":""},{"date":"2010-09-08","home_team":"India","away_team":"Thailand","home_score":1,"away_score":2,"competition":"Friendly","venue":"New Delhi, India","notes":""},{"date":"2010-09-15","home_team":"India","away_team":"Namibia","home_score":2,"away_score":0,"competition":"Friendly","venue":"New Delhi, India","notes":""},{"date":"2010-10-04","home_team":"India","away_team":"Hong Kong","home_score":0,"away_score":1,"competition":"Friendly","venue":"Pune, India","notes":""},{"date":"2010-10-08","home_team":"India","away_team":"Vietnam","home_score":3,"away_score":1,"competition":"Friendly","venue":"Pune, India","notes":""},{"date":"2010-10-13","home_team":"India","away_team":"Yemen","home_score":3,"away_score":6,"competition":"Friendly","venue":"Pune, India","notes":""},{"date":"2010-11-11","home_team":"India","away_team":"Iraq","home_score":0,"away_score":2,"competition":"Friendly","venue":"Sharjah, UA Emirates","notes":""},{"date":"2010-11-14","home_team":"India","away_team":"Kuwait","home_score":1,"away_score":9,"competition":"Friendly","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"2010-11-18","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":5,"competition":"Friendly","venue":"Dubai, UA Emirates","notes":""},{"date":"2011-01-10","home_team":"India","away_team":"Australia","home_score":0,"away_score":4,"competition":"Asian Nations Cup","venue":"Doha, Qatar","notes":""},{"date":"2011-01-14","home_team":"India","away_team":"Bahrain","home_score":2,"away_score":5,"competition":"Asian Nations Cup","venue":"Doha, Qatar","notes":""},{"date":"2011-01-18","home_team":"India","away_team":"South Korea","home_score":1,"away_score":4,"competition":"Asian Nations Cup","venue":"Doha, Qatar","notes":""},{"date":"2011-03-21","home_team":"India","away_team":"Taiwan","home_score":3,"away_score":0,"competition":"AFC Challenge Cup Qualifier","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"2011-03-23","home_team":"India","away_team":"Pakistan","home_score":3,"away_score":1,"competition":"AFC Challenge Cup Qualifier","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"2011-03-25","home_team":"India","away_team":"Turkmenistan","home_score":1,"away_score":1,"competition":"AFC Challenge Cup Qualifier","venue":"Kuala Lumpur, Malaysia","notes":""},{"date":"2011-07-10","home_team":"India","away_team":"Maldives","home_score":1,"away_score":1,"competition":"Friendly","venue":"Male, Maldives","notes":""},{"date":"2011-07-23","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":3,"competition":"World Cup Qualifier","venue":"Al Ain, UA Emirates","notes":""},{"date":"2011-07-28","home_team":"India","away_team":"UA Emirates","home_score":2,"away_score":2,"competition":"World Cup Qualifier","venue":"New Delhi, India","notes":""},{"date":"2011-08-21","home_team":"India","away_team":"Trinidad/Tobago","home_score":0,"away_score":3,"competition":"Friendly","venue":"Port of Spain, Trinidad","notes":""},{"date":"2011-08-24","home_team":"India","away_team":"Guyana","home_score":1,"away_score":2,"competition":"Friendly","venue":"Providence, Guyana","notes":""},{"date":"2011-11-13","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":1,"competition":"Friendly","venue":"Guwahati, India","notes":""},{"date":"2011-11-16","home_team":"India","away_team":"Malaysia","home_score":3,"away_score":2,"competition":"Friendly","venue":"Kolkata, India","notes":""},{"date":"2011-11-29","home_team":"India","away_team":"Zambia","home_score":0,"away_score":5,"competition":"Friendly","venue":"Margao, India","notes":""},{"date":"2011-12-03","home_team":"India","away_team":"Afghanistan","home_score":1,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"New Delhi, India","notes":""},{"date":"2011-12-05","home_team":"India","away_team":"Bhutan","home_score":5,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"New Delhi, India","notes":""},{"date":"2011-12-07","home_team":"India","away_team":"Sri Lanka","home_score":3,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"New Delhi, India","notes":""},{"date":"2011-12-09","home_team":"India","away_team":"Maldives","home_score":3,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"New Delhi, India","notes":""},{"date":"2011-12-11","home_team":"India","away_team":"Afghanistan","home_score":4,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"New Delhi, India","notes":""},{"date":"2012-02-23","home_team":"India","away_team":"Oman","home_score":1,"away_score":5,"competition":"Friendly","venue":"Muscat, Oman","notes":""},{"date":"2012-02-27","home_team":"India","away_team":"Azerbaijan","home_score":0,"away_score":3,"competition":"Friendly","venue":"Dubai, UA Emirates","notes":""},{"date":"2012-03-09","home_team":"India","away_team":"Tajikistan","home_score":0,"away_score":2,"competition":"AFC Challenge Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2012-03-11","home_team":"India","away_team":"Philippines","home_score":0,"away_score":2,"competition":"AFC Challenge Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2012-03-13","home_team":"India","away_team":"North Korea","home_score":0,"away_score":4,"competition":"AFC Challenge Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2012-08-22","home_team":"India","away_team":"Syria","home_score":2,"away_score":1,"competition":"Nehru Cup","venue":"Margao, India","notes":""},{"date":"2012-08-25","home_team":"India","away_team":"Maldives","home_score":3,"away_score":0,"competition":"Nehru Cup","venue":"Margao, India","notes":""},{"date":"2012-08-28","home_team":"India","away_team":"Nepal","home_score":0,"away_score":0,"competition":"Nehru Cup","venue":"Margao, India","notes":""},{"date":"2012-08-31","home_team":"India","away_team":"Cameroon","home_score":0,"away_score":1,"competition":"Nehru Cup","venue":"New Delhi, India","notes":""},{"date":"2012-09-02","home_team":"India","away_team":"Cameroon","home_score":2,"away_score":2,"competition":"Nehru Cup","venue":"New Delhi, India","notes":"p.s.o. 5-4"},{"date":"2012-10-16","home_team":"India","away_team":"Singapore","home_score":0,"away_score":2,"competition":"Friendly","venue":"Singapore, Singapore","notes":""},{"date":"2013-02-06","home_team":"India","away_team":"Palestine","home_score":2,"away_score":4,"competition":"Friendly","venue":"Kochi, India","notes":""},{"date":"2013-03-02","home_team":"India","away_team":"Taiwan","home_score":2,"away_score":1,"competition":"AFC Challenge Cup Qualifier","venue":"Yangon, Myanmar","notes":""},{"date":"2013-03-04","home_team":"India","away_team":"Guam","home_score":4,"away_score":0,"competition":"AFC Challenge Cup Qualifier","venue":"Yangon, Myanmar","notes":""},{"date":"2013-03-06","home_team":"India","away_team":"Myanmar","home_score":0,"away_score":1,"competition":"AFC Challenge Cup Qualifier","venue":"Yangon, Myanmar","notes":""},{"date":"2013-08-14","home_team":"India","away_team":"Tajikistan","home_score":0,"away_score":3,"competition":"Friendly","venue":"Khujand, Tajikistan","notes":""},{"date":"2013-09-01","home_team":"India","away_team":"Pakistan","home_score":1,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2013-09-03","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2013-09-05","home_team":"India","away_team":"Nepal","home_score":1,"away_score":2,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2013-09-09","home_team":"India","away_team":"Maldives","home_score":1,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2013-09-11","home_team":"India","away_team":"Afghanistan","home_score":0,"away_score":2,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Kathmandu, Nepal","notes":""},{"date":"2013-11-15","home_team":"India","away_team":"Philippines","home_score":1,"away_score":1,"competition":"Friendly","venue":"Siliguri, India","notes":""},{"date":"2013-11-19","home_team":"India","away_team":"Nepal","home_score":2,"away_score":0,"competition":"Friendly","venue":"Siliguri, India","notes":""},{"date":"2014-03-05","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":2,"competition":"Friendly","venue":"Margao, India","notes":""},{"date":"2014-10-06","home_team":"India","away_team":"Palestine","home_score":2,"away_score":3,"competition":"Friendly","venue":"Siliguri, India","notes":""},{"date":"2015-03-12","home_team":"India","away_team":"Nepal","home_score":2,"away_score":0,"competition":"World Cup Qualifier","venue":"Guwahati, India","notes":""},{"date":"2015-03-17","home_team":"India","away_team":"Nepal","home_score":0,"away_score":0,"competition":"World Cup Qualifier","venue":"Kathmandu, Nepal","notes":""},{"date":"2015-06-11","home_team":"India","away_team":"Oman","home_score":0,"away_score":3,"competition":"World Cup Qualifier","venue":"Bangaluru, India","notes":""},{"date":"2015-06-16","home_team":"India","away_team":"Guam","home_score":1,"away_score":0,"competition":"World Cup Qualifier","venue":"Harmon, Guam","notes":""},{"date":"2015-08-31","home_team":"India","away_team":"Nepal","home_score":0,"away_score":0,"competition":"Friendly","venue":"Pune, India","notes":""},{"date":"2015-09-08","home_team":"India","away_team":"Iran","home_score":0,"away_score":3,"competition":"World Cup Qualifier","venue":"Bangaluru, India","notes":""},{"date":"2015-10-08","home_team":"India","away_team":"Turkmenistan","home_score":1,"away_score":2,"competition":"World Cup Qualifier","venue":"Ashgabat, Turkmenistan","notes":""},{"date":"2015-10-13","home_team":"India","away_team":"Oman","home_score":0,"away_score":3,"competition":"World Cup Qualifier","venue":"Muscat, Oman","notes":""},{"date":"2015-11-12","home_team":"India","away_team":"Guam","home_score":1,"away_score":0,"competition":"World Cup Qualifier","venue":"Bangaluru, India","notes":""},{"date":"2015-12-25","home_team":"India","away_team":"Sri Lanka","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Trivandrum, India","notes":""},{"date":"2015-12-27","home_team":"India","away_team":"Nepal","home_score":4,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Trivandrum, India","notes":""},{"date":"2015-12-31","home_team":"India","away_team":"Maldives","home_score":3,"away_score":2,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Trivandrum, India","notes":""},{"date":"2016-01-03","home_team":"India","away_team":"Afghanistan","home_score":2,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Trivandrum, India","notes":"a.e.t."},{"date":"2016-03-24","home_team":"India","away_team":"Iran","home_score":0,"away_score":4,"competition":"World Cup Qualifier","venue":"Tehran, Iran","notes":""},{"date":"2016-03-29","home_team":"India","away_team":"Turkmenistan","home_score":1,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Kochi, India","notes":""},{"date":"2016-06-02","home_team":"India","away_team":"Laos","home_score":1,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Vientiane, Laos","notes":""},{"date":"2016-06-07","home_team":"India","away_team":"Laos","home_score":6,"away_score":1,"competition":"Friendly","venue":"Guwahati, India","notes":""},{"date":"2016-09-03","home_team":"India","away_team":"Puerto Rico","home_score":4,"away_score":1,"competition":"Friendly","venue":"Mumbai, India","notes":""},{"date":"2017-03-22","home_team":"India","away_team":"Cambodia","home_score":3,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Phnom Penh, Cambodia","notes":""},{"date":"2017-03-28","home_team":"India","away_team":"Myanmar","home_score":1,"away_score":0,"competition":"Friendly","venue":"Yangon, Myanmar","notes":""},{"date":"2017-06-06","home_team":"India","away_team":"Nepal","home_score":2,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Mumbai, India","notes":""},{"date":"2017-06-13","home_team":"India","away_team":"Kyrgyzstan","home_score":1,"away_score":0,"competition":"Friendly","venue":"Bangaluru, India","notes":""},{"date":"2017-08-19","home_team":"India","away_team":"Mauritius","home_score":2,"away_score":1,"competition":"Tri-Nations Cup","venue":"Mumbai, India","notes":""},{"date":"2017-08-24","home_team":"India","away_team":"St. Kitts/Nevis","home_score":1,"away_score":1,"competition":"Tri-Nations Cup","venue":"Mumbai, India","notes":""},{"date":"2017-09-05","home_team":"India","away_team":"Macau","home_score":2,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Taipa, Macau","notes":""},{"date":"2017-10-11","home_team":"India","away_team":"Macau","home_score":4,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Bangaluru, India","notes":""},{"date":"2017-11-13","home_team":"India","away_team":"Myanmar","home_score":2,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Margao, India","notes":""},{"date":"2018-03-27","home_team":"India","away_team":"Kyrgyzstan","home_score":1,"away_score":2,"competition":"Asian Cup Qualifier","venue":"Bishkek, Kyrgyzstan","notes":""},{"date":"2018-06-01","home_team":"India","away_team":"Taiwan","home_score":5,"away_score":0,"competition":"HERO Cup","venue":"Mumbai, India","notes":""},{"date":"2018-06-04","home_team":"India","away_team":"Kenya","home_score":3,"away_score":0,"competition":"HERO Cup","venue":"Mumbai, India","notes":""},{"date":"2018-06-07","home_team":"India","away_team":"New Zealand","home_score":1,"away_score":2,"competition":"HERO Cup","venue":"Mumbai, India","notes":""},{"date":"2018-06-10","home_team":"India","away_team":"Kenya","home_score":2,"away_score":0,"competition":"HERO Cup","venue":"Mumbai, India","notes":""},{"date":"2018-09-05","home_team":"India","away_team":"Sri Lanka","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":""},{"date":"2018-09-09","home_team":"India","away_team":"Maldives","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":""},{"date":"2018-09-12","home_team":"India","away_team":"Pakistan","home_score":3,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Dhaka, Bangladesh","notes":""},{"date":"2018-09-15","home_team":"India","away_team":"Maldives","home_score":1,"away_score":2,"competition":"Friendly","venue":"Dhaka, Bangladesh","notes":""},{"date":"2018-10-13","home_team":"India","away_team":"China","home_score":0,"away_score":0,"competition":"Friendly","venue":"Suzhou, China","notes":""},{"date":"2018-11-17","home_team":"India","away_team":"Jordan","home_score":1,"away_score":2,"competition":"Friendly","venue":"Amman, Jordan","notes":""},{"date":"2018-12-27","home_team":"India","away_team":"Oman","home_score":0,"away_score":0,"competition":"Friendly","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"2019-01-06","home_team":"India","away_team":"Thailand","home_score":4,"away_score":1,"competition":"Asian Nations Cup","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"2019-01-10","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":2,"competition":"Asian Nations Cup","venue":"Abu Dhabi, UA Emirates","notes":""},{"date":"2019-01-14","home_team":"India","away_team":"Bahrain","home_score":0,"away_score":1,"competition":"Asian Nations Cup","venue":"Sharjah, UA Emirates","notes":""},{"date":"2019-06-05","home_team":"India","away_team":"Curacao","home_score":1,"away_score":3,"competition":"King's Cup","venue":"Buriram, Thailand","notes":""},{"date":"2019-06-08","home_team":"India","away_team":"Thailand","home_score":1,"away_score":0,"competition":"King's Cup","venue":"Buriram, Thailand","notes":""},{"date":"2019-07-08","home_team":"India","away_team":"Tajikistan","home_score":2,"away_score":4,"competition":"HERO Cup","venue":"Ahmedabad, India","notes":""},{"date":"2019-07-13","home_team":"India","away_team":"North Korea","home_score":2,"away_score":5,"competition":"HERO Cup","venue":"Ahmedabad, India","notes":""},{"date":"2019-07-16","home_team":"India","away_team":"Syria","home_score":1,"away_score":1,"competition":"HERO Cup","venue":"Ahmedabad, India","notes":""},{"date":"2019-09-05","home_team":"India","away_team":"Oman","home_score":1,"away_score":2,"competition":"World Cup Qualifier","venue":"Guwahati, India","notes":""},{"date":"2019-09-10","home_team":"India","away_team":"Qatar","home_score":0,"away_score":0,"competition":"World Cup Qualifier","venue":"Doha, Qatar","notes":""},{"date":"2019-10-15","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":1,"competition":"World Cup Qualifier","venue":"Kolkata, India","notes":""},{"date":"2019-11-14","home_team":"India","away_team":"Afghanistan","home_score":1,"away_score":1,"competition":"World Cup Qualifier","venue":"Dushanbe, Tajikistan","notes":""},{"date":"2019-11-19","home_team":"India","away_team":"Oman","home_score":0,"away_score":1,"competition":"World Cup Qualifier","venue":"Muscat, Oman","notes":""},{"date":"2021-03-24","home_team":"India","away_team":"Oman","home_score":1,"away_score":1,"competition":"Friendly","venue":"Dubai, UA Emirates","notes":""},{"date":"2021-03-29","home_team":"India","away_team":"UA Emirates","home_score":0,"away_score":6,"competition":"Friendly","venue":"Dubai, UA Emirates","notes":""},{"date":"2021-06-03","home_team":"India","away_team":"Qatar","home_score":0,"away_score":1,"competition":"World Cup Qualifier","venue":"Dubai, UA Emirates","notes":""},{"date":"2021-06-07","home_team":"India","away_team":"Bangladesh","home_score":2,"away_score":0,"competition":"World Cup Qualifier","venue":"Dubai, UA Emirates","notes":""},{"date":"2021-06-15","home_team":"India","away_team":"Afghanistan","home_score":1,"away_score":1,"competition":"World Cup Qualifier","venue":"Dubai, UA Emirates","notes":""},{"date":"2021-09-02","home_team":"India","away_team":"Nepal","home_score":1,"away_score":1,"competition":"Friendly","venue":"Kathmandu, Nepal","notes":""},{"date":"2021-09-05","home_team":"India","away_team":"Nepal","home_score":2,"away_score":1,"competition":"Friendly","venue":"Kathmandu, Nepal","notes":""},{"date":"2021-10-04","home_team":"India","away_team":"Bangladesh","home_score":1,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2021-10-07","home_team":"India","away_team":"Sri Lanka","home_score":0,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2021-10-10","home_team":"India","away_team":"Nepal","home_score":1,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2021-10-13","home_team":"India","away_team":"Maldives","home_score":3,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2021-10-16","home_team":"India","away_team":"Nepal","home_score":3,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Male, Maldives","notes":""},{"date":"2022-03-23","home_team":"India","away_team":"Bahrain","home_score":1,"away_score":2,"competition":"Friendly","venue":"Muharraq, Bahrain","notes":""},{"date":"2022-03-26","home_team":"India","away_team":"Belarus","home_score":0,"away_score":3,"competition":"Friendly","venue":"Isa Town, Bahrain","notes":""},{"date":"2022-05-28","home_team":"India","away_team":"Jordan","home_score":0,"away_score":2,"competition":"Friendly","venue":"Doha, Qatar","notes":""},{"date":"2022-06-08","home_team":"India","away_team":"Cambodia","home_score":2,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Kolkata, India","notes":""},{"date":"2022-06-11","home_team":"India","away_team":"Afghanistan","home_score":2,"away_score":1,"competition":"Asian Cup Qualifier","venue":"Kolkata, India","notes":""},{"date":"2022-06-14","home_team":"India","away_team":"Hong Kong","home_score":4,"away_score":0,"competition":"Asian Cup Qualifier","venue":"Kolkata, India","notes":""},{"date":"2022-09-24","home_team":"India","away_team":"Singapore","home_score":1,"away_score":1,"competition":"Hung Thinh Cup","venue":"Ho Chi Minh, Vietnam","notes":""},{"date":"2022-09-27","home_team":"India","away_team":"Vietnam","home_score":0,"away_score":3,"competition":"Hung Thinh Cup","venue":"Ho Chi Minh, Vietnam","notes":""},{"date":"2023-03-22","home_team":"India","away_team":"Myanmar","home_score":1,"away_score":0,"competition":"Tri-Nations Cup","venue":"Imphal, India","notes":""},{"date":"2023-03-28","home_team":"India","away_team":"Kyrgyz Republic","home_score":2,"away_score":0,"competition":"Tri-Nations Cup","venue":"Imphal, India","notes":""},{"date":"2023-06-09","home_team":"India","away_team":"Mongolia","home_score":2,"away_score":0,"competition":"HERO Cup","venue":"Bhubaneswar, India","notes":""},{"date":"2023-06-12","home_team":"India","away_team":"Vanuatu","home_score":1,"away_score":0,"competition":"HERO Cup","venue":"Bhubaneswar, India","notes":""},{"date":"2023-06-15","home_team":"India","away_team":"Lebanon","home_score":0,"away_score":0,"competition":"HERO Cup","venue":"Bhubaneswar, India","notes":""},{"date":"2023-06-18","home_team":"India","away_team":"Lebanon","home_score":2,"away_score":0,"competition":"HERO Cup","venue":"Bhubaneswar, India","notes":""},{"date":"2023-06-21","home_team":"India","away_team":"Pakistan","home_score":4,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Bangaluru, India","notes":""},{"date":"2023-06-24","home_team":"India","away_team":"Nepal","home_score":2,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Bangaluru, India","notes":""},{"date":"2023-06-27","home_team":"India","away_team":"Kuwait","home_score":1,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Bangaluru, India","notes":""},{"date":"2023-07-01","home_team":"India","away_team":"Lebanon","home_score":0,"away_score":0,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Bangaluru, India","notes":"p.s.o. 4-2"},{"date":"2023-07-04","home_team":"India","away_team":"Kuwait","home_score":1,"away_score":1,"competition":"South Asia Gold Cup / SAFF Cup","venue":"Bangaluru, India","notes":"p-s-o- 5-4"},{"date":"2023-09-07","home_team":"India","away_team":"Iraq","home_score":2,"away_score":2,"competition":"King's Cup","venue":"","notes":"p.s.o. 5-4 to Iraq"},{"date":"2023-09-10","home_team":"India","away_team":"Lebanon","home_score":0,"away_score":1,"competition":"King's Cup","venue":"","notes":""},{"date":"2023-10-13","home_team":"India","away_team":"Malaysia","home_score":2,"away_score":4,"competition":"Merdeka Tournament","venue":"","notes":""},{"date":"2023-11-16","home_team":"India","away_team":"Kuwait","home_score":1,"away_score":0,"competition":"FIFA World Cup Qualifier","venue":"","notes":""},{"date":"2023-11-21","home_team":"India","away_team":"Qatar","home_score":0,"away_score":3,"competition":"FIFA World Cup Qualifier","venue":"","notes":""},{"date":"2024-01-13","home_team":"India","away_team":"Australia","home_score":0,"away_score":2,"competition":"AFC Asian Cup","venue":"","notes":""},{"date":"2024-01-18","home_team":"India","away_team":"Uzbekistan","home_score":0,"away_score":3,"competition":"AFC Asian Cup","venue":"","notes":""},{"date":"2024-01-23","home_team":"India","away_team":"Syria","home_score":0,"away_score":1,"competition":"AFC Asian Cup","venue":"","notes":""},{"date":"2024-03-21","home_team":"India","away_team":"Afghanistan","home_score":0,"away_score":0,"competition":"FIFA World Cup Qualifier","venue":"","notes":""},{"date":"2024-03-26","home_team":"India","away_team":"Afghanistan","home_score":1,"away_score":2,"competition":"FIFA World Cup Qualifier","venue":"","notes":""},{"date":"2024-06-06","home_team":"India","away_team":"Kuwait","home_score":0,"away_score":0,"competition":"FIFA World Cup Qualifier","venue":"","notes":""},{"date":"2024-06-11","home_team":"India","away_team":"Qatar","home_score":1,"away_score":2,"competition":"FIFA World Cup Qualifier","venue":"","notes":""},{"date":"2024-09-03","home_team":"India","away_team":"Mauritius","home_score":0,"away_score":0,"competition":"Intercontinental Cup","venue":"","notes":""},{"date":"2024-09-09","home_team":"India","away_team":"Syria","home_score":0,"away_score":3,"competition":"Intercontinental Cup","venue":"","notes":""},{"date":"2024-10-12","home_team":"India","away_team":"Vietnam","home_score":1,"away_score":1,"competition":"International Friendly","venue":"","notes":""},{"date":"2024-11-18","home_team":"India","away_team":"Malaysia","home_score":1,"away_score":1,"competition":"International Friendly","venue":"","notes":""},{"date":"2025-03-19","home_team":"India","away_team":"Maldives","home_score":3,"away_score":0,"competition":"International Friendly","venue":"","notes":""},{"date":"2025-03-25","home_team":"India","away_team":"Bangladesh","home_score":0,"away_score":0,"competition":"AFC Asian Cup Qualifier","venue":"","notes":""},{"date":"2025-06-04","home_team":"India","away_team":"Thailand","home_score":0,"away_score":2,"competition":"International Friendly","venue":"","notes":""},{"date":"2025-06-10","home_team":"India","away_team":"Hong Kong","home_score":0,"away_score":1,"competition":"AFC Asian Cup Qualifier","venue":"","notes":""},{"date":"2025-08-29","home_team":"India","away_team":"Tajikistan","home_score":2,"away_score":1,"competition":"CAFA Nations Cup","venue":"","notes":""},{"date":"2025-09-01","home_team":"India","away_team":"Iran","home_score":0,"away_score":3,"competition":"CAFA Nations Cup","venue":"","notes":""},{"date":"2025-09-04","home_team":"India","away_team":"Afghanistan","home_score":0,"away_score":0,"competition":"CAFA Nations Cup","venue":"","notes":""},{"date":"2025-09-08","home_team":"India","away_team":"Oman","home_score":1,"away_score":1,"competition":"CAFA Nations Cup","venue":"","notes":"p.s.o. 3-2 to India; 3rd place match"},{"date":"2025-10-09","home_team":"India","away_team":"Singapore","home_score":1,"away_score":1,"competition":"AFC Asian Cup Qualifier","venue":"","notes":""},{"date":"2025-10-14","home_team":"India","away_team":"Singapore","home_score":1,"away_score":2,"competition":"AFC Asian Cup Qualifier","venue":"","notes":""},{"date":"2025-11-13","home_team":"India","away_team":"Bhutan","home_score":6,"away_score":1,"competition":"International Friendly","venue":"","notes":""},{"date":"2025-11-18","home_team":"India","away_team":"Bangladesh","home_score":0,"away_score":1,"competition":"AFC Asian Cup Qualifier","venue":"","notes":""},{"date":"2026-03-31","home_team":"India","away_team":"Hong Kong","home_score":2,"away_score":1,"competition":"AFC Asian Cup Qualifier","venue":"","notes":""},{"date":"2026-05-27","home_team":"India","away_team":"Jamaica","home_score":0,"away_score":2,"competition":"Unity Cup","venue":"","notes":"semi-final"},{"date":"2026-05-30","home_team":"India","away_team":"Zimbabwe","home_score":0,"away_score":1,"competition":"Unity Cup","venue":"","notes":"3rd place play-off; Dube pen. 33'"},{"date":"2026-06-05","home_team":"India","away_team":"Tajikistan","home_score":1,"away_score":3,"competition":"International Friendly","venue":"","notes":""},{"date":"2026-06-09","home_team":"India","away_team":"Tajikistan","home_score":1,"away_score":1,"competition":"International Friendly","venue":"","notes":""}]</script>
+<script>
+(function () {
+  "use strict";
+  var RAW = JSON.parse(document.getElementById('match-data').textContent);
+  var REF_TEAM = "India";
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function enrich(m, idx) {
+    var isHome = m.home_team === REF_TEAM;
+    var mine = isHome ? m.home_score : m.away_score;
+    var theirs = isHome ? m.away_score : m.home_score;
+    var result = mine > theirs ? "win" : (mine === theirs ? "draw" : "loss");
+    var opponent = isHome ? m.away_team : m.home_team;
+    var d = new Date(m.date + "T00:00:00");
+    return {
+      id: idx, date: m.date, year: m.date.slice(0,4),
+      dateLabel: d.getDate() + " " + MONTHS[d.getMonth()],
+      home_team: m.home_team, away_team: m.away_team,
+      home_score: m.home_score, away_score: m.away_score,
+      competition: m.competition || "", venue: m.venue || "", notes: m.notes || "",
+      opponent: opponent, result: result, gf: mine, ga: theirs,
+      isHome: isHome
+    };
+  }
+
+  var MATCHES = RAW.map(enrich).sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function pct(n, total) { return total ? (100*n/total).toFixed(1) : "0.0"; }
+
+  // ============ OVERVIEW (fixed, full dataset) ============
+  function renderOverview() {
+    var w=0,d=0,l=0,gf=0,ga=0;
+    MATCHES.forEach(function(m){
+      if (m.result==="win") w++; else if (m.result==="draw") d++; else l++;
+      gf+=m.gf; ga+=m.ga;
+    });
+    var gd = gf-ga;
+    var cells = [[MATCHES.length,"Matches Played"],[w,"Wins"],[d,"Draws"],[l,"Losses"],[gf,"Goals For"],[ga,"Goals Against"],[(gd>0?"+":"")+gd,"Goal Difference"]];
+    document.getElementById('overviewSummary').innerHTML = cells.map(function(c){
+      return '<div class="summary-cell"><div class="summary-num">'+c[0]+'</div><div class="summary-label">'+c[1]+'</div></div>';
+    }).join('');
+  }
+
+  // ============ OPPONENT AGGREGATION ============
+  function aggregateOpponents(matches) {
+    var map = {};
+    matches.forEach(function(m){
+      if (!map[m.opponent]) map[m.opponent] = {opponent:m.opponent, played:0, wins:0, draws:0, losses:0, gf:0, ga:0};
+      var o = map[m.opponent];
+      o.played++; o.gf+=m.gf; o.ga+=m.ga;
+      if (m.result==="win") o.wins++; else if (m.result==="draw") o.draws++; else o.losses++;
+    });
+    return Object.keys(map).map(function(k){ return map[k]; });
+  }
+
+  var oppSort = { key: "played", dir: -1 };
+  var selectedOpponent = null;
+
+  function sortOpponents(list) {
+    var key = oppSort.key, dir = oppSort.dir;
+    return list.slice().sort(function(a,b){
+      var av=a[key], bv=b[key];
+      if (typeof av === "string") { av=av.toLowerCase(); bv=bv.toLowerCase(); return dir*(av<bv?-1:(av>bv?1:0)); }
+      return dir*(av-bv);
+    });
+  }
+
+  function renderOpponentTable(matches) {
+    var filterText = document.getElementById('oppFilterInput').value.trim().toLowerCase();
+    var agg = aggregateOpponents(matches);
+    if (filterText) agg = agg.filter(function(o){ return o.opponent.toLowerCase().indexOf(filterText) !== -1; });
+    agg = sortOpponents(agg);
+
+    var thead = document.querySelectorAll('#oppTable th');
+    thead.forEach(function(th){
+      th.classList.toggle('active', th.dataset.key === oppSort.key);
+      var base = th.textContent.replace(/[\u25B2\u25BC]\s*$/,'').trim();
+      th.textContent = base;
+      if (th.dataset.key === oppSort.key) th.textContent += ' ' + (oppSort.dir===1?'\u25B2':'\u25BC');
+    });
+
+    var body = document.getElementById('oppTableBody');
+    var empty = document.getElementById('oppEmpty');
+    if (agg.length === 0) {
+      body.innerHTML = ""; empty.style.display = "block";
+    } else {
+      empty.style.display = "none";
+      body.innerHTML = agg.map(function(o){
+        var sel = o.opponent === selectedOpponent ? ' selected' : '';
+        return '<tr class="'+sel.trim()+'" data-opponent="'+escapeHtml(o.opponent)+'">' +
+          '<td class="opp-name">'+escapeHtml(o.opponent)+'</td>' +
+          '<td>'+o.played+'</td><td>'+o.wins+'</td><td>'+o.draws+'</td><td>'+o.losses+'</td>' +
+          '<td>'+o.gf+'</td><td>'+o.ga+'</td></tr>';
+      }).join('');
+      Array.prototype.forEach.call(body.querySelectorAll('tr'), function(tr){
+        tr.addEventListener('click', function(){
+          selectedOpponent = tr.dataset.opponent;
+          render();
+          document.getElementById('oppDetail').scrollIntoView({behavior:'smooth', block:'nearest'});
+        });
+      });
+    }
+  }
+
+  document.querySelectorAll('#oppTable th').forEach(function(th){
+    th.addEventListener('click', function(){
+      var key = th.dataset.key;
+      if (oppSort.key === key) oppSort.dir *= -1;
+      else { oppSort.key = key; oppSort.dir = (key==="opponent") ? 1 : -1; }
+      render();
+    });
+  });
+
+  // ============ PIE CHART ============
+  function buildPie(w,d,l) {
+    var total = w+d+l;
+    var r = 54, cx=64, cy=64, sw=20;
+    var C = 2*Math.PI*r;
+    var segs = [
+      {v:w, color:"var(--win-strong)"},
+      {v:d, color:"var(--draw-strong)"},
+      {v:l, color:"var(--loss-strong)"}
+    ];
+    var offset = 0;
+    var circles = segs.map(function(s){
+      if (s.v === 0) return "";
+      var len = total ? (s.v/total)*C : 0;
+      var dashoffset = -offset;
+      offset += len;
+      return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+s.color+'" stroke-width="'+sw+'" ' +
+        'stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+dashoffset.toFixed(2)+'" ' +
+        'transform="rotate(-90 '+cx+' '+cy+')" />';
+    }).join('');
+    var svg = '<svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Result breakdown pie chart">' +
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--border)" stroke-width="'+sw+'" />' +
+      circles +
+      '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" class="pie-center-num">'+total+'</text>' +
+      '<text x="'+cx+'" y="'+(cy+13)+'" text-anchor="middle" class="pie-center-label">'+(total===1?'match':'matches')+'</text>' +
+      '</svg>';
+    return svg;
+  }
+
+  function renderOpponentDetail(matches) {
+    var panel = document.getElementById('oppDetail');
+    if (!selectedOpponent) { panel.classList.remove('open'); return; }
+    var oppMatches = matches.filter(function(m){ return m.opponent === selectedOpponent; });
+    if (oppMatches.length === 0) {
+      // opponent filtered out entirely by current filters
+      panel.classList.remove('open');
+      return;
+    }
+    panel.classList.add('open');
+
+    var w=0,d=0,l=0,gf=0,ga=0;
+    oppMatches.forEach(function(m){
+      if (m.result==="win") w++; else if (m.result==="draw") d++; else l++;
+      gf+=m.gf; ga+=m.ga;
+    });
+    var gd = gf-ga;
+
+    document.getElementById('oppDetailTitle').textContent = "India vs " + selectedOpponent;
+    document.getElementById('oppDetailSub').textContent = oppMatches.length + (oppMatches.length===1?' match':' matches') + " \u00b7 " + oppMatches[0].year + "\u2013" + oppMatches[oppMatches.length-1].year;
+    document.getElementById('oppDetailStats').innerHTML =
+      '<div><span class="k">Wins</span><span class="v">'+w+'</span></div>' +
+      '<div><span class="k">Draws</span><span class="v">'+d+'</span></div>' +
+      '<div><span class="k">Losses</span><span class="v">'+l+'</span></div>' +
+      '<div><span class="k">Goals For</span><span class="v">'+gf+'</span></div>' +
+      '<div><span class="k">Goals Against</span><span class="v">'+ga+'</span></div>' +
+      '<div><span class="k">Goal Diff.</span><span class="v">'+(gd>0?'+':'')+gd+'</span></div>';
+
+    document.getElementById('pieChartHolder').innerHTML = buildPie(w,d,l);
+    document.getElementById('pieLegend').innerHTML =
+      '<div class="pie-legend-row"><span class="pie-swatch" style="background:var(--win-strong)"></span>Wins &mdash; '+w+' ('+pct(w,oppMatches.length)+'%)</div>' +
+      '<div class="pie-legend-row"><span class="pie-swatch" style="background:var(--draw-strong)"></span>Draws &mdash; '+d+' ('+pct(d,oppMatches.length)+'%)</div>' +
+      '<div class="pie-legend-row"><span class="pie-swatch" style="background:var(--loss-strong)"></span>Losses &mdash; '+l+' ('+pct(l,oppMatches.length)+'%)</div>';
+
+    var sorted = oppMatches.slice().sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:0); });
+    document.getElementById('oppMatchList').innerHTML = sorted.map(function(m){
+      return '<div class="opp-match-row '+m.result+'">' +
+        '<div class="opp-match-date">'+m.dateLabel+' '+m.year+'</div>' +
+        '<div class="opp-match-home">'+escapeHtml(m.home_team)+'</div>' +
+        '<div class="opp-match-score">'+m.home_score+'&ndash;'+m.away_score+'</div>' +
+        '<div class="opp-match-away">'+escapeHtml(m.away_team)+'</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  // ============ FILTER BAR (drives opponents/database/statistics) ============
+  var searchEl = document.getElementById('searchBox');
+  var yearSel = document.getElementById('yearFilter');
+  var resultEl = document.getElementById('resultFilter');
+  var compSel = document.getElementById('competitionFilter');
+  var dbEl = document.getElementById('database');
+  var emptyEl = document.getElementById('emptyState');
+  var countEl = document.getElementById('resultCount');
+
+  var years = Array.from(new Set(MATCHES.map(function(m){ return m.year; }))).sort();
+  years.forEach(function(y){ var o=document.createElement('option'); o.value=y; o.textContent=y; yearSel.appendChild(o); });
+  var comps = Array.from(new Set(MATCHES.map(function(m){ return m.competition; }).filter(Boolean))).sort();
+  comps.forEach(function(c){ var o=document.createElement('option'); o.value=c; o.textContent=c; compSel.appendChild(o); });
+
+  function applyFilters() {
+    var q = searchEl.value.trim().toLowerCase();
+    var year = yearSel.value, result = resultEl.value, competition = compSel.value;
+    return MATCHES.filter(function(m) {
+      if (q) {
+        var hay = (m.opponent + " " + m.competition + " " + m.venue + " " + m.year).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      if (year && m.year !== year) return false;
+      if (result && m.result !== result) return false;
+      if (competition && m.competition !== competition) return false;
+      return true;
+    });
+  }
+
+  function renderDatabase(list) {
+    dbEl.innerHTML = "";
+    countEl.textContent = list.length + (list.length===1?" match":" matches") + " shown";
+    if (list.length === 0) { emptyEl.style.display = "block"; return; }
+    emptyEl.style.display = "none";
+
+    var byYear = {}, order = [];
+    list.forEach(function(m){ if (!byYear[m.year]) { byYear[m.year]=[]; order.push(m.year); } byYear[m.year].push(m); });
+
+    var frag = document.createDocumentFragment();
+    order.forEach(function(year){
+      var block = document.createElement('div');
+      var heading = document.createElement('div');
+      heading.className = "year-heading";
+      heading.innerHTML = '<span class="year-num">'+year+'</span><span class="year-rule"></span><span class="year-count">'+byYear[year].length+(byYear[year].length===1?' match':' matches')+'</span>';
+      block.appendChild(heading);
+
+      var listWrap = document.createElement('div');
+      listWrap.className = "match-list";
+
+      byYear[year].forEach(function(m){
+        var row = document.createElement('div');
+        row.className = "match-row " + m.result;
+        row.tabIndex = 0; row.setAttribute('role','button'); row.setAttribute('aria-expanded','false');
+        var homeIsIndia = m.home_team === REF_TEAM, awayIsIndia = m.away_team === REF_TEAM;
+        row.innerHTML =
+          '<div class="cell-date">'+m.dateLabel+'</div>' +
+          '<div class="teams-row">' +
+            '<div class="cell-home'+(homeIsIndia?' is-india':'')+'">'+escapeHtml(m.home_team)+'</div>' +
+            '<div class="cell-score">'+m.home_score+' &ndash; '+m.away_score+'</div>' +
+            '<div class="cell-away'+(awayIsIndia?' is-india':'')+'">'+escapeHtml(m.away_team)+'</div>' +
+          '</div>' +
+          '<div class="cell-caret">&#9656;</div>';
+
+        var detail = document.createElement('div');
+        detail.className = "match-detail";
+        var dl = '<dl>';
+        dl += '<dt>Date</dt><dd>'+m.dateLabel+' '+m.year+'</dd>';
+        if (m.competition) dl += '<dt>Competition</dt><dd>'+escapeHtml(m.competition)+'</dd>';
+        if (m.venue) dl += '<dt>Venue</dt><dd>'+escapeHtml(m.venue)+'</dd>';
+        if (m.notes) dl += '<dt>Notes</dt><dd>'+escapeHtml(m.notes)+'</dd>';
+        dl += '</dl>';
+        dl += '<div class="goals-block">Goal-scorer data not available for this match.</div>';
+        detail.innerHTML = dl;
+
+        row.addEventListener('click', function(){
+          var open = detail.classList.toggle('open');
+          row.classList.toggle('expanded', open);
+          row.setAttribute('aria-expanded', open?'true':'false');
+        });
+        row.addEventListener('keydown', function(e){ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); row.click(); } });
+
+        listWrap.appendChild(row); listWrap.appendChild(detail);
+      });
+      block.appendChild(listWrap);
+      frag.appendChild(block);
+    });
+    dbEl.appendChild(frag);
+  }
+
+  // ============ STATISTICS ============
+  function renderStatistics(matches) {
+    var w=0,d=0,l=0,gf=0,ga=0;
+    matches.forEach(function(m){ if (m.result==="win") w++; else if (m.result==="draw") d++; else l++; gf+=m.gf; ga+=m.ga; });
+    var total = matches.length, gd = gf-ga;
+
+    document.getElementById('statOverall').innerHTML =
+      row("Matches", total) + row("Wins", w) + row("Draws", d) + row("Losses", l) +
+      row("Win %", pct(w,total)+"%") + row("Draw %", pct(d,total)+"%") + row("Loss %", pct(l,total)+"%");
+
+    document.getElementById('statGoals').innerHTML =
+      row("Goals For", gf) + row("Goals Against", ga) + row("Goal Difference", (gd>0?"+":"")+gd) +
+      row("Avg. Scored / Match", total?(gf/total).toFixed(2):"0.00") +
+      row("Avg. Conceded / Match", total?(ga/total).toFixed(2):"0.00");
+
+    var agg = aggregateOpponents(matches);
+    var mostPlayed = agg.slice().sort(function(a,b){return b.played-a.played;})[0];
+    var mostWins = agg.slice().sort(function(a,b){return b.wins-a.wins;})[0];
+    var mostGf = agg.slice().sort(function(a,b){return b.gf-a.gf;})[0];
+    var mostGa = agg.slice().sort(function(a,b){return b.ga-a.ga;})[0];
+    document.getElementById('statOpponents').innerHTML =
+      row("Most Played", mostPlayed ? mostPlayed.opponent+" ("+mostPlayed.played+")" : "\u2014") +
+      row("Most Wins Against", mostWins ? mostWins.opponent+" ("+mostWins.wins+")" : "\u2014") +
+      row("Most Goals Scored Against", mostGf ? mostGf.opponent+" ("+mostGf.gf+")" : "\u2014") +
+      row("Most Goals Conceded To", mostGa ? mostGa.opponent+" ("+mostGa.ga+")" : "\u2014");
+
+    document.getElementById('statScorers').innerHTML =
+      '<div class="not-available" style="padding:12px 14px; font-size:12.5px;">' +
+      '<strong>All-time top scorers:</strong> Not available &mdash; goal-scorer data is not present in the source records.</div>';
+
+    // Goals by decade
+    var byDecade = {};
+    matches.forEach(function(m){
+      var dec = Math.floor(parseInt(m.year,10)/10)*10;
+      var key = dec + "s";
+      if (!byDecade[key]) byDecade[key] = {gf:0, matches:0};
+      byDecade[key].gf += m.gf; byDecade[key].matches += 1;
+    });
+    var decadeKeys = Object.keys(byDecade).sort();
+    var maxDecGf = Math.max.apply(null, decadeKeys.map(function(k){ return byDecade[k].gf; }).concat([1]));
+    document.getElementById('statDecades').innerHTML = decadeKeys.map(function(k){
+      var v = byDecade[k];
+      return '<div class="bar-row"><div class="bar-label"><span>'+k+'</span><span>'+v.gf+' goals in '+v.matches+' matches</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:'+(100*v.gf/maxDecGf).toFixed(1)+'%"></div></div></div>';
+    }).join('');
+
+    // Goals by competition (top 8)
+    var byComp = {};
+    matches.forEach(function(m){
+      if (!m.competition) return;
+      if (!byComp[m.competition]) byComp[m.competition] = {gf:0, matches:0};
+      byComp[m.competition].gf += m.gf; byComp[m.competition].matches += 1;
+    });
+    var compKeys = Object.keys(byComp).sort(function(a,b){ return byComp[b].gf - byComp[a].gf; }).slice(0,8);
+    var maxCompGf = Math.max.apply(null, compKeys.map(function(k){ return byComp[k].gf; }).concat([1]));
+    document.getElementById('statCompetitions').innerHTML = compKeys.map(function(k){
+      var v = byComp[k];
+      return '<div class="bar-row"><div class="bar-label"><span>'+escapeHtml(k)+'</span><span>'+v.gf+' goals in '+v.matches+' matches</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:'+(100*v.gf/maxCompGf).toFixed(1)+'%"></div></div></div>';
+    }).join('');
+  }
+  function row(k,v) { return '<div class="stat-row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'; }
+
+  // ============ MASTER RENDER ============
+  function render() {
+    var filtered = applyFilters();
+    renderOpponentTable(filtered);
+    renderOpponentDetail(filtered);
+    renderDatabase(filtered);
+    renderStatistics(filtered);
+  }
+
+  [searchEl, yearSel, resultEl, compSel].forEach(function(el){
+    el.addEventListener('input', render); el.addEventListener('change', render);
+  });
+  document.getElementById('oppFilterInput').addEventListener('input', render);
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    searchEl.value=""; yearSel.value=""; resultEl.value=""; compSel.value="";
+    document.getElementById('oppFilterInput').value = "";
+    render();
+  });
+
+  renderOverview();
+  render();
+})();
+</script>
+</body>
+</html>
