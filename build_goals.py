@@ -83,7 +83,7 @@ def norm(s):
 def fetch(title):
     url = API + urllib.parse.quote(f"India_national_football_team_results_({title})")
     req = urllib.request.Request(
-        url, headers={"User-Agent": "india-football-db-builder/1.1 (personal archive)"}
+        url, headers={"User-Agent": "india-football-db-builder/1.2 (personal archive)"}
     )
     with urllib.request.urlopen(req, timeout=60) as resp:
         return resp.read().decode("utf-8")
@@ -150,10 +150,10 @@ def parse_date(v):
     )
     if m:
         return "%04d-%02d-%02d" % tuple(map(int, m.groups()))
-    m = re.search(r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", v)
+    m = re.search(r"(\d{1,2})(?:\s*[–\-]\s*\d{1,2})?\s+([A-Za-z]+)\s+(\d{4})", v)
     if m and m.group(2).lower() in MONTHS:
         return "%04d-%02d-%02d" % (int(m.group(3)), MONTHS[m.group(2).lower()], int(m.group(1)))
-    m = re.search(r"([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})", v)
+    m = re.search(r"([A-Za-z]+)\s+(\d{1,2})(?:\s*[–\-]\s*\d{1,2})?,?\s+(\d{4})", v)
     if m and m.group(1).lower() in MONTHS:
         return "%04d-%02d-%02d" % (int(m.group(3)), MONTHS[m.group(1).lower()], int(m.group(2)))
     return None
@@ -199,7 +199,6 @@ def parse_goals(v):
         for idx, gt in enumerate(gts):
             prev_end = gts[idx - 1].end() if idx > 0 else 0
             raw_before = seg[prev_end : gt.start()]
-            # If multiple scorers appear on one line, take text after the last separator
             parts = re.split(r"[;,]", raw_before)
             candidate_name = strip_markup(parts[-1]) if parts else ""
             if not candidate_name and idx > 0 and goals:
@@ -243,7 +242,6 @@ def seed_from_notes(matches):
     for m in matches:
         opp, _, _ = archive_opponent_and_india_score(m)
         notes = (m.get("notes") or "").strip()
-        # Capture explicit note scorer like "Dube pen. 33'"
         pm = re.search(r"\b([A-Z][A-Za-z.'-]+)\s+(pen\.?|o\.?g\.?)\s*(\d{1,3}(?:\+\d{1,2})?)", notes)
         if pm:
             gtype = "pen" if "pen" in pm.group(2).lower() else "og"
@@ -271,8 +269,13 @@ def main():
 
     matches = json.loads(match_block.group(1))
     by_date = {}
+    sample_archive_dates = []
     for m in matches:
         by_date.setdefault(m["date"], []).append(m)
+        if len(sample_archive_dates) < 5:
+            sample_archive_dates.append((m["date"], archive_opponent_and_india_score(m)[0]))
+
+    print("Sample archive dates:", sample_archive_dates)
 
     out = seed_from_notes(matches)
     gm = re.search(r'(<script id="goals-data"[^>]*>)(.*?)(</script>)', html, re.S)
@@ -303,10 +306,20 @@ def main():
                 continue
 
             opp_wiki = t2 if t1 == "India" else t1
-            cands = [m for m in by_date.get(date, []) if norm(archive_opponent_and_india_score(m)[0]) == norm(opp_wiki)]
+            cands = [
+                m
+                for m in by_date.get(date, [])
+                if norm(archive_opponent_and_india_score(m)[0]) == norm(opp_wiki)
+            ]
             if len(cands) != 1:
                 stats["skipped"] += 1
-                skipped.append((date, t1, t2, "no unique archive match"))
+                same_opp_dates = [
+                    m["date"]
+                    for m in matches
+                    if norm(archive_opponent_and_india_score(m)[0]) == norm(opp_wiki)
+                ]
+                hint = f" (archive dates for {opp_wiki}: {same_opp_dates[:4]})" if same_opp_dates else ""
+                skipped.append((date, t1, t2, f"no unique archive match{hint}"))
                 continue
 
             m = cands[0]
