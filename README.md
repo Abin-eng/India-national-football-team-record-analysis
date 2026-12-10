@@ -86,14 +86,13 @@ Computer Science Engineering Graduate
 
 **Copyright © 2026 Abin S. All Rights Reserved.**
 
-The original source code, website design, interface, styling, statistical implementation and original data-processing logic in this repository are the intellectual work of the developer.
+The original source code, data-processing scripts, compiled project datasets, website design, layout, styling, and statistical implementation in this repository are the intellectual work of **Abin S.**
 
-Viewing and studying the repository for personal and educational purposes is permitted.
+No open-source licence is granted for this project. Viewing the repository and exploring the live site are permitted, **but copying, modifying, forking for redistribution, republishing, embedding, or commercially exploiting the source code, scripts, styles, or original project files without prior written permission is not permitted.**
 
-However, copying, modifying, redistributing, republishing or commercially exploiting the original source code or substantial portions of this project requires prior written permission from the copyright holder.
+Underlying historical match facts and third-party reference materials remain subject to their respective sources and applicable rights.
 
-Historical football facts and third-party materials remain subject to their respective sources and applicable rights.
-
+For permission requests or questions regarding reuse, please reach out via GitHub: [@abin-eng](https://github.com/abin-eng).
 **No open-source licence is granted for this project.**
 
 For permission or enquiries regarding reuse, please contact the developer through GitHub.
